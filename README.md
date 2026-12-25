@@ -1,11 +1,32 @@
-<div align="center">
+# Şahin Kaç
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Tarayıcıda çalışan 3B şehir kaçış oyunu: 8 bölümlük hikâye, serbest sürüş, polis kovalamacası ve akıllı radyo. Telefon, bilgisayar ve oyun kolu desteklenir.
 
-  <h1>Built with AI Studio</h2>
+## Çalıştırma
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+```
+npm install
+npm run dev      # geliştirme
+npm run build    # yayın için dist/ klasörü
+```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+Cloudflare Pages / Netlify için: derleme komutu `npm run build`, yayın klasörü `dist`.
 
-</div>
+## Kontroller
+
+| Tuş | İş |
+|---|---|
+| WASD / oklar | Gaz, fren, direksiyon |
+| Boşluk | El freni (drift) |
+| Shift | Nitro |
+| C | Kamera |
+| Z / X, T, M | İstasyon, şarkı, radyo aç-kapat |
+| H, R, Esc | Korna, aracı düzelt, duraklat |
+
+## Yapı
+
+`src/world.js` şehir • `src/roads.js` yol ağı • `src/carmodel.js` araçlar • `src/car.js` fizik ve kamera • `src/ai.js` trafik ve polis • `src/audio.js` sesler ve radyo • `src/story.js` hikâye • `src/life.js` yayalar ve lastik izleri
+
+## Kaynaklar
+
+Dokular ve gökyüzleri: [Poly Haven](https://polyhaven.com) (CC0). Müzik ve ses efektleri oyun içinde üretilir. Araçlar ve binalar kodla modellenir. Kütüphaneler: three.js (MIT), meshoptimizer (MIT).
