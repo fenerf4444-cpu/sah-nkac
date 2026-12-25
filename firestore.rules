@@ -1,0 +1,173 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation helper for UserSave
+    function isValidUserSave(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.coins is int && data.coins >= 0 && data.coins <= 100000000 &&
+             data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 100000000 &&
+             data.totalCopsWrecked is int && data.totalCopsWrecked >= 0 && data.totalCopsWrecked <= 1000000 &&
+             data.totalNearMiss is int && data.totalNearMiss >= 0 && data.totalNearMiss <= 1000000 &&
+             data.carWearPct is int && data.carWearPct >= 0 && data.carWearPct <= 100 &&
+             data.ownedCars is list && data.ownedCars.size() >= 1 && data.ownedCars.size() <= 8 &&
+             data.ownedCars[0] is string &&
+             data.selectedCarId is string && data.selectedCarId.size() >= 1 && data.selectedCarId.size() <= 32 &&
+             data.selectedCity in ['ankara', 'istanbul', 'izmir'] &&
+             data.selectedWeather in ['day_sunny', 'sunset', 'clear', 'rain', 'snow'] &&
+             data.selectedGameMode in ['endless', 'passenger', 'delivery', 'timed_escape', 'freeroam', 'campaign'] &&
+             data.selectedChapter is int && data.selectedChapter >= 1 && data.selectedChapter <= 30 &&
+             data.language in ['tr', 'en', 'de', 'ar'] &&
+             data.graphicsQuality in ['low', 'med', 'high', 'ultra'] &&
+             data.customState is map &&
+             data.customState.keys().hasAll(['colorHex', 'rim', 'tint', 'lip', 'spoiler', 'underglow', 'stance', 'livery', 'sticker', 'charm', 'upgrades']) &&
+             data.customState.keys().hasOnly(['colorHex', 'rim', 'tint', 'lip', 'spoiler', 'underglow', 'stance', 'livery', 'sticker', 'charm', 'upgrades']) &&
+             data.customState.colorHex is string && data.customState.colorHex.size() <= 16 &&
+             data.customState.rim is string && data.customState.rim.size() <= 24 &&
+             (data.customState.tint is float || data.customState.tint is int) &&
+             data.customState.lip is bool &&
+             data.customState.spoiler is string && data.customState.spoiler.size() <= 24 &&
+             data.customState.underglow is string && data.customState.underglow.size() <= 24 &&
+             data.customState.stance is string && data.customState.stance.size() <= 24 &&
+             data.customState.livery is string && data.customState.livery.size() <= 32 &&
+             data.customState.sticker is string && data.customState.sticker.size() <= 64 &&
+             data.customState.charm is string && data.customState.charm.size() <= 24 &&
+             data.customState.upgrades is map &&
+             data.chapterStars is map &&
+             data.calibrationState is map &&
+             data.calibrationState.keys().hasAll(['sensitivity', 'handbrakeThreshold', 'controlMode', 'haptics']) &&
+             data.calibrationState.keys().hasOnly(['sensitivity', 'handbrakeThreshold', 'controlMode', 'haptics']) &&
+             (data.calibrationState.sensitivity is float || data.calibrationState.sensitivity is int) &&
+             data.calibrationState.handbrakeThreshold is string && data.calibrationState.handbrakeThreshold.size() <= 16 &&
+             data.calibrationState.controlMode is string && data.calibrationState.controlMode.size() <= 16 &&
+             data.calibrationState.haptics is bool &&
+             data.audioState is map &&
+             data.audioState.keys().hasAll(['masterMuted', 'masterVol', 'musicVol', 'engineVol', 'sfxVol', 'policeVol', 'ambienceVol', 'culturalAmbience', 'radioStation', 'menuRadioEnabled', 'audioFocus', 'subtitles']) &&
+             data.audioState.keys().hasOnly(['masterMuted', 'masterVol', 'musicVol', 'engineVol', 'sfxVol', 'policeVol', 'ambienceVol', 'culturalAmbience', 'radioStation', 'menuRadioEnabled', 'audioFocus', 'subtitles']) &&
+             data.audioState.masterMuted is bool &&
+             data.audioState.culturalAmbience is bool &&
+             data.audioState.menuRadioEnabled is bool &&
+             data.audioState.subtitles is bool &&
+             data.audioState.radioStation is string && data.audioState.radioStation.size() <= 24 &&
+             data.audioState.audioFocus is string && data.audioState.audioFocus.size() <= 24 &&
+             data.accessibilityFlags is map &&
+             data.accessibilityFlags.keys().hasAll(['photosensitiveSafe', 'retroMode', 'brandSafe', 'colorblindSafe', 'reduceShake']) &&
+             data.accessibilityFlags.keys().hasOnly(['photosensitiveSafe', 'retroMode', 'brandSafe', 'colorblindSafe', 'reduceShake']) &&
+             data.accessibilityFlags.photosensitiveSafe is bool &&
+             data.accessibilityFlags.retroMode is bool &&
+             data.accessibilityFlags.brandSafe is bool &&
+             data.accessibilityFlags.colorblindSafe is bool &&
+             data.accessibilityFlags.reduceShake is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Validation helper for RunRecord
+    function isValidRunRecord(data) {
+      return data.city in ['ankara', 'istanbul', 'izmir'] &&
+             data.gameMode in ['endless', 'passenger', 'delivery', 'timed_escape', 'freeroam', 'campaign'] &&
+             data.carId is string && data.carId.size() >= 1 && data.carId.size() <= 32 &&
+             data.score is int && data.score >= 0 && data.score <= 100000000 &&
+             data.bestDrift is int && data.bestDrift >= 0 && data.bestDrift <= 10000000 &&
+             data.copsWrecked is int && data.copsWrecked >= 0 && data.copsWrecked <= 10000 &&
+             data.nearMiss is int && data.nearMiss >= 0 && data.nearMiss <= 10000 &&
+             data.elapsedSec is int && data.elapsedSec >= 0 && data.elapsedSec <= 86400 &&
+             data.earnedCoins is int && data.earnedCoins >= 0 && data.earnedCoins <= 1000000 &&
+             data.victory is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // Owner-isolated cloud save profile
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'coins', 'bestScore', 'totalCopsWrecked',
+                         'totalNearMiss', 'carWearPct', 'ownedCars', 'selectedCarId',
+                         'selectedCity', 'selectedWeather', 'selectedGameMode', 'selectedChapter',
+                         'language', 'graphicsQuality', 'customState', 'chapterStars',
+                         'calibrationState', 'audioState', 'accessibilityFlags',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'coins', 'bestScore', 'totalCopsWrecked',
+                         'totalNearMiss', 'carWearPct', 'ownedCars', 'selectedCarId',
+                         'selectedCity', 'selectedWeather', 'selectedGameMode', 'selectedChapter',
+                         'language', 'graphicsQuality', 'customState', 'chapterStars',
+                         'calibrationState', 'audioState', 'accessibilityFlags',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserSave(incoming());
+
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidUserSave(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'coins', 'bestScore', 'totalCopsWrecked',
+                         'totalNearMiss', 'carWearPct', 'ownedCars', 'selectedCarId',
+                         'selectedCity', 'selectedWeather', 'selectedGameMode', 'selectedChapter',
+                         'language', 'graphicsQuality', 'customState', 'chapterStars',
+                         'calibrationState', 'audioState', 'accessibilityFlags', 'updatedAt'
+                       ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // Owner-isolated completed run telemetry records
+      match /runs/{runId} {
+        allow list: if isOwner(userId);
+        allow get: if isValidId(userId) && isValidId(runId) && isOwner(userId);
+
+        allow create: if isValidId(userId) &&
+                         isValidId(runId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll([
+                           'city', 'gameMode', 'carId', 'score', 'bestDrift',
+                           'copsWrecked', 'nearMiss', 'elapsedSec', 'earnedCoins',
+                           'victory', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'city', 'gameMode', 'carId', 'score', 'bestDrift',
+                           'copsWrecked', 'nearMiss', 'elapsedSec', 'earnedCoins',
+                           'victory', 'createdAt'
+                         ]) &&
+                         isValidRunRecord(incoming());
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(runId) && isOwner(userId);
+      }
+    }
+  }
+}

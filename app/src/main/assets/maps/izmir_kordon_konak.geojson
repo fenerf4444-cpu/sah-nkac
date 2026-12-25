@@ -1,0 +1,157 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "city": "izmir",
+    "title": "İzmir: Kordon Boyu - Konak Saat Kulesi - Alsancak Gar - Tarihi Asansör - Kültürpark",
+    "attribution": "© OpenStreetMap contributors",
+    "origin": [27.1360, 38.4260],
+    "signStyle": "izmir_teal_white"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "kind": "water", "name": "İzmir Körfezi" },
+      "geometry": { "type": "Polygon", "coordinates": [[[27.1190, 38.4500], [27.1274, 38.4500], [27.1274, 38.4020], [27.1190, 38.4020], [27.1190, 38.4500]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Kordon Boyu & M. Kemal Sahil Bulv.", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Kordon - Konak", "coastal": true, "tramway": true },
+      "geometry": { "type": "LineString", "coordinates": [[27.1288, 38.4416], [27.1288, 38.4364], [27.1288, 38.4312], [27.1288, 38.4260], [27.1288, 38.4208], [27.1288, 38.4156], [27.1288, 38.4104]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Cumhuriyet Bulvarı", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Alsancak - Konak", "coastal": true },
+      "geometry": { "type": "LineString", "coordinates": [[27.1342, 38.4416], [27.1342, 38.4364], [27.1342, 38.4312], [27.1342, 38.4260], [27.1342, 38.4208], [27.1342, 38.4156], [27.1342, 38.4104]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Şair Eşref & Gazi Osman Paşa Bulv.", "highway": "primary", "lanes": 3, "oneway": false, "slope": 0.0, "district": "Alsancak - Çankaya" },
+      "geometry": { "type": "LineString", "coordinates": [[27.1396, 38.4416], [27.1396, 38.4364], [27.1396, 38.4312], [27.1396, 38.4260], [27.1396, 38.4208], [27.1396, 38.4156], [27.1396, 38.4104]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Kıbrıs Şehitleri & Kültürpark Yolu", "highway": "primary", "lanes": 3, "oneway": false, "slope": 0.01, "district": "Alsancak", "cobblestone": true },
+      "geometry": { "type": "LineString", "coordinates": [[27.1450, 38.4416], [27.1450, 38.4364], [27.1450, 38.4312], [27.1450, 38.4260], [27.1450, 38.4208], [27.1450, 38.4156], [27.1450, 38.4104]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Mürselpaşa & Yeşildere Ekspres", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Basmane - Konak" },
+      "geometry": { "type": "LineString", "coordinates": [[27.1504, 38.4416], [27.1504, 38.4364], [27.1504, 38.4312], [27.1504, 38.4260], [27.1504, 38.4208], [27.1504, 38.4156], [27.1504, 38.4104]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Bornova – Ankara Cad. Çevre Yolu", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Halkapınar - Basmane" },
+      "geometry": { "type": "LineString", "coordinates": [[27.1558, 38.4416], [27.1558, 38.4364], [27.1558, 38.4312], [27.1558, 38.4260], [27.1558, 38.4208], [27.1558, 38.4156], [27.1558, 38.4104]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Alsancak Gar & Bayraklı Sahil Bulv.", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Alsancak Gar", "coastal": true },
+      "geometry": { "type": "LineString", "coordinates": [[27.1288, 38.4416], [27.1342, 38.4416], [27.1396, 38.4416], [27.1450, 38.4416], [27.1504, 38.4416], [27.1558, 38.4416]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Alsancak Liman & Talatpaşa Bulv.", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Alsancak" },
+      "geometry": { "type": "LineString", "coordinates": [[27.1288, 38.4364], [27.1342, 38.4364], [27.1396, 38.4364], [27.1450, 38.4364], [27.1504, 38.4364], [27.1558, 38.4364]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Plevne & Lozan Meydanı Bulvarı", "highway": "primary", "lanes": 3, "oneway": false, "slope": 0.0, "district": "Alsancak - Kültürpark", "tramway": true },
+      "geometry": { "type": "LineString", "coordinates": [[27.1288, 38.4312], [27.1342, 38.4312], [27.1396, 38.4312], [27.1450, 38.4312], [27.1504, 38.4312], [27.1558, 38.4312]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Gazi Bulvarı", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Pasaport - Basmane" },
+      "geometry": { "type": "LineString", "coordinates": [[27.1288, 38.4260], [27.1342, 38.4260], [27.1396, 38.4260], [27.1450, 38.4260], [27.1504, 38.4260], [27.1558, 38.4260]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Fevzi Paşa & Konak İskele Bulv.", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Konak - Kemeraltı", "tramway": true, "cobblestone": true },
+      "geometry": { "type": "LineString", "coordinates": [[27.1288, 38.4208], [27.1342, 38.4208], [27.1396, 38.4208], [27.1450, 38.4208], [27.1504, 38.4208], [27.1558, 38.4208]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Mithatpaşa & Varyant Yolu", "highway": "primary", "lanes": 4, "oneway": false, "slope": -0.04, "district": "Karataş - Asansör" },
+      "geometry": { "type": "LineString", "coordinates": [[27.1288, 38.4156], [27.1342, 38.4156], [27.1396, 38.4156], [27.1450, 38.4156], [27.1504, 38.4156], [27.1558, 38.4156]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Göztepe – Üçkuyular Sahil Bulv.", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Göztepe", "coastal": true },
+      "geometry": { "type": "LineString", "coordinates": [[27.1288, 38.4104], [27.1342, 38.4104], [27.1396, 38.4104], [27.1450, 38.4104], [27.1504, 38.4104], [27.1558, 38.4104]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Kordon – Alsancak Çevre Hattı", "highway": "primary", "lanes": 3, "oneway": false, "slope": 0.0, "district": "Kordon - Lozan" },
+      "geometry": { "type": "LineString", "coordinates": [[27.1288, 38.4416], [27.1342, 38.4364], [27.1396, 38.4312]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Konak – Göztepe Çevre Bulvarı", "highway": "primary", "lanes": 3, "oneway": false, "slope": 0.0, "district": "Konak - Göztepe" },
+      "geometry": { "type": "LineString", "coordinates": [[27.1396, 38.4208], [27.1450, 38.4156], [27.1504, 38.4104]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Lozan – Basmane Çevre Hattı", "highway": "primary", "lanes": 3, "oneway": false, "slope": 0.01, "district": "Kültürpark - Basmane" },
+      "geometry": { "type": "LineString", "coordinates": [[27.1342, 38.4416], [27.1396, 38.4364], [27.1450, 38.4312], [27.1504, 38.4260]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Konak Atatürk Meydanı", "landmarkType": "roundabout", "district": "Konak" },
+      "geometry": { "type": "Point", "coordinates": [27.1342, 38.4208] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Cumhuriyet Meydanı", "landmarkType": "roundabout", "district": "Pasaport" },
+      "geometry": { "type": "Point", "coordinates": [27.1342, 38.4260] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Lozan Meydanı", "landmarkType": "roundabout", "district": "Alsancak" },
+      "geometry": { "type": "Point", "coordinates": [27.1396, 38.4312] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Alsancak Gar Meydanı", "landmarkType": "roundabout", "district": "Alsancak" },
+      "geometry": { "type": "Point", "coordinates": [27.1396, 38.4416] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Konak Saat Kulesi", "landmarkType": "clocktower", "district": "Konak" },
+      "geometry": { "type": "Point", "coordinates": [27.1315, 38.4234] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Pasaport Vapur İskelesi", "landmarkType": "pier", "district": "Pasaport" },
+      "geometry": { "type": "Point", "coordinates": [27.1274, 38.4286] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Konak Vapur İskelesi", "landmarkType": "pier", "district": "Konak" },
+      "geometry": { "type": "Point", "coordinates": [27.1274, 38.4208] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Kültürpark", "landmarkType": "park", "district": "Alsancak" },
+      "geometry": { "type": "Point", "coordinates": [27.1423, 38.4286] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Gündoğdu Parkı", "landmarkType": "park", "district": "Kordon" },
+      "geometry": { "type": "Point", "coordinates": [27.1315, 38.4338] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Göztepe Sahil Parkı", "landmarkType": "park", "district": "Göztepe" },
+      "geometry": { "type": "Point", "coordinates": [27.1315, 38.4130] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Hisar Camii", "landmarkType": "mosque", "district": "Kemeraltı" },
+      "geometry": { "type": "Point", "coordinates": [27.1369, 38.4234] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Tarihi Asansör Kulesi", "landmarkType": "asansor", "district": "Karataş" },
+      "geometry": { "type": "Point", "coordinates": [27.1315, 38.4182] }
+    }
+  ]
+}

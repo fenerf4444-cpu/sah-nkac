@@ -1,0 +1,211 @@
+{
+  "entities": {
+    "UserSave": {
+      "title": "UserSave",
+      "description": "Authenticated player cloud save profile, garage customization, upgrades, chapter stars, audio/calibration settings, and career totals for Sahin Drift.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID matching the owner document key."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name from Google Sign-In."
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Current in-game Turkish Lira balance."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "All-time highest drift/chase score."
+        },
+        "totalCopsWrecked": {
+          "type": "integer",
+          "description": "Total police vehicles wrecked across runs."
+        },
+        "totalNearMiss": {
+          "type": "integer",
+          "description": "Total near-miss passes recorded across runs."
+        },
+        "carWearPct": {
+          "type": "integer",
+          "description": "Persistent vehicle wear percentage (0..95)."
+        },
+        "ownedCars": {
+          "type": "array",
+          "description": "List of owned car IDs (e.g. sahin, serce, broadway, egea)."
+        },
+        "selectedCarId": {
+          "type": "string",
+          "description": "Active car ID selected in garage."
+        },
+        "selectedCity": {
+          "type": "string",
+          "enum": ["ankara", "istanbul", "izmir"],
+          "description": "Selected city map."
+        },
+        "selectedWeather": {
+          "type": "string",
+          "enum": ["day_sunny", "sunset", "clear", "rain", "snow"],
+          "description": "Selected weather and time of day."
+        },
+        "selectedGameMode": {
+          "type": "string",
+          "enum": ["endless", "passenger", "delivery", "timed_escape", "freeroam", "campaign"],
+          "description": "Selected game mode."
+        },
+        "selectedChapter": {
+          "type": "integer",
+          "description": "Active campaign chapter ID (1..30)."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["tr", "en", "de", "ar"],
+          "description": "UI and voice language code."
+        },
+        "graphicsQuality": {
+          "type": "string",
+          "enum": ["low", "med", "high", "ultra"],
+          "description": "Selected WebGL2 graphics quality preset."
+        },
+        "customState": {
+          "type": "object",
+          "description": "Garage paint, rim, spoiler, underglow, stance, livery, sticker, charm, and upgrade levels."
+        },
+        "chapterStars": {
+          "type": "object",
+          "description": "Map of chapter ID strings to earned star counts (0..3)."
+        },
+        "calibrationState": {
+          "type": "object",
+          "description": "Touch sensitivity, handbrake threshold, control mode, and haptics settings."
+        },
+        "audioState": {
+          "type": "object",
+          "description": "Master mute, channel volumes, radio station, focus, and subtitle toggles."
+        },
+        "accessibilityFlags": {
+          "type": "object",
+          "description": "Photosensitive, retro, brand-safe, colorblind, and reduce-shake flags."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial profile creation (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of most recent cloud save (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "coins",
+        "bestScore",
+        "totalCopsWrecked",
+        "totalNearMiss",
+        "carWearPct",
+        "ownedCars",
+        "selectedCarId",
+        "selectedCity",
+        "selectedWeather",
+        "selectedGameMode",
+        "selectedChapter",
+        "language",
+        "graphicsQuality",
+        "customState",
+        "chapterStars",
+        "calibrationState",
+        "audioState",
+        "accessibilityFlags",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RunRecord": {
+      "title": "RunRecord",
+      "description": "Immutable completed pursuit or mission run telemetry record.",
+      "type": "object",
+      "properties": {
+        "city": {
+          "type": "string",
+          "enum": ["ankara", "istanbul", "izmir"],
+          "description": "City where the run took place."
+        },
+        "gameMode": {
+          "type": "string",
+          "enum": ["endless", "passenger", "delivery", "timed_escape", "freeroam", "campaign"],
+          "description": "Mode played during the run."
+        },
+        "carId": {
+          "type": "string",
+          "description": "Car ID driven in the run."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Final run score."
+        },
+        "bestDrift": {
+          "type": "integer",
+          "description": "Longest single drift score in the run."
+        },
+        "copsWrecked": {
+          "type": "integer",
+          "description": "Police cars wrecked during the run."
+        },
+        "nearMiss": {
+          "type": "integer",
+          "description": "Near-miss traffic passes during the run."
+        },
+        "elapsedSec": {
+          "type": "integer",
+          "description": "Total duration of the run in seconds."
+        },
+        "earnedCoins": {
+          "type": "integer",
+          "description": "Coins rewarded from the run."
+        },
+        "victory": {
+          "type": "boolean",
+          "description": "True if player won/escaped, false if busted."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of run completion (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "city",
+        "gameMode",
+        "carId",
+        "score",
+        "bestDrift",
+        "copsWrecked",
+        "nearMiss",
+        "elapsedSec",
+        "earnedCoins",
+        "victory",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserSave"
+      },
+      "description": "Owner-isolated cloud save document for player progress, garage customization, and settings."
+    },
+    "/users/{userId}/runs/{runId}": {
+      "schema": {
+        "$ref": "#/entities/RunRecord"
+      },
+      "description": "Owner-isolated subcollection of completed pursuit/mission run logs."
+    }
+  }
+}

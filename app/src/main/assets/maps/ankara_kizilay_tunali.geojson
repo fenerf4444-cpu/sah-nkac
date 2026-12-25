@@ -1,0 +1,152 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "city": "ankara",
+    "title": "Ankara: Ulus - Anıttepe - Sıhhiye - Kızılay - Bahçelievler - Tunalı - Cinnah",
+    "attribution": "© OpenStreetMap contributors",
+    "origin": [32.8555, 39.9140],
+    "signStyle": "ankara_blue_white"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Anıtkabir & Anadolu Bulvarı", "highway": "primary", "lanes": 4, "width": 25, "noMedian": true, "oneway": false, "slope": 0.0, "district": "Anıttepe - AOÇ" },
+      "geometry": { "type": "LineString", "coordinates": [[32.8357, 39.9296], [32.8357, 39.9244], [32.8357, 39.9192], [32.8357, 39.9140], [32.8357, 39.9088], [32.8357, 39.9036], [32.8357, 39.8984]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Bahçelievler 7. Cad. (Aşkabat)", "highway": "primary", "lanes": 3, "width": 20, "oneway": false, "slope": 0.0, "district": "Bahçelievler" },
+      "geometry": { "type": "LineString", "coordinates": [[32.8423, 39.9296], [32.8423, 39.9244], [32.8423, 39.9192], [32.8423, 39.9140], [32.8423, 39.9088], [32.8423, 39.9036], [32.8423, 39.8984]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Necatibey & Dikmen Bulvarı", "highway": "primary", "lanes": 4, "width": 26, "noMedian": true, "oneway": false, "slope": -0.04, "district": "Dikmen - Sıhhiye", "underpass": true, "iceRisk": true },
+      "geometry": { "type": "LineString", "coordinates": [[32.8489, 39.9296], [32.8489, 39.9244], [32.8489, 39.9192], [32.8489, 39.9140], [32.8489, 39.9088], [32.8489, 39.9036], [32.8489, 39.8984]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Atatürk Bulvarı", "highway": "primary", "lanes": 4, "width": 28, "noMedian": true, "oneway": false, "slope": 0.0, "district": "Kızılay - Çankaya" },
+      "geometry": { "type": "LineString", "coordinates": [[32.8555, 39.9296], [32.8555, 39.9244], [32.8555, 39.9192], [32.8555, 39.9140], [32.8555, 39.9088], [32.8555, 39.9036], [32.8555, 39.8984]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Tunalı Hilmi & Karanfil Cad.", "highway": "primary", "lanes": 3, "width": 22, "oneway": false, "slope": -0.02, "district": "Kavaklıdere" },
+      "geometry": { "type": "LineString", "coordinates": [[32.8621, 39.9296], [32.8621, 39.9244], [32.8621, 39.9192], [32.8621, 39.9140], [32.8621, 39.9088], [32.8621, 39.9036], [32.8621, 39.8984]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Bentderesi & Kale Çevre Yolu", "highway": "primary", "lanes": 4, "width": 22, "noMedian": true, "oneway": false, "slope": 0.03, "district": "Ulus - Kale", "cobblestone": true },
+      "geometry": { "type": "LineString", "coordinates": [[32.8687, 39.9296], [32.8687, 39.9244], [32.8687, 39.9192], [32.8687, 39.9140], [32.8687, 39.9088], [32.8687, 39.9036], [32.8687, 39.8984]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "AKM & Hipodrom Bulvarı", "highway": "primary", "lanes": 4, "width": 25, "noMedian": true, "oneway": false, "slope": 0.0, "district": "Ulus - Hipodrom" },
+      "geometry": { "type": "LineString", "coordinates": [[32.8357, 39.9296], [32.8423, 39.9296], [32.8489, 39.9296], [32.8555, 39.9296], [32.8621, 39.9296], [32.8687, 39.9296]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Ulus Anafartalar & Talatpaşa Bulv.", "highway": "primary", "lanes": 4, "width": 22, "noMedian": true, "oneway": false, "slope": 0.02, "district": "Ulus - Sıhhiye", "cobblestone": true },
+      "geometry": { "type": "LineString", "coordinates": [[32.8357, 39.9244], [32.8423, 39.9244], [32.8489, 39.9244], [32.8555, 39.9244], [32.8621, 39.9244], [32.8687, 39.9244]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "GMK & Ziya Gökalp Bulvarı", "highway": "primary", "lanes": 4, "width": 26, "noMedian": true, "oneway": false, "slope": 0.0, "district": "Kızılay - Maltepe" },
+      "geometry": { "type": "LineString", "coordinates": [[32.8357, 39.9192], [32.8423, 39.9192], [32.8489, 39.9192], [32.8555, 39.9192], [32.8621, 39.9192], [32.8687, 39.9192]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Meşrutiyet & Mithatpaşa Cad.", "highway": "primary", "lanes": 3, "width": 20, "oneway": false, "slope": 0.01, "district": "Kızılay - Kolej" },
+      "geometry": { "type": "LineString", "coordinates": [[32.8357, 39.9140], [32.8423, 39.9140], [32.8489, 39.9140], [32.8555, 39.9140], [32.8621, 39.9140], [32.8687, 39.9140]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Esat & Bestekar Bulvarı", "highway": "primary", "lanes": 3, "width": 22, "oneway": false, "slope": -0.03, "district": "Esat Dörtyol" },
+      "geometry": { "type": "LineString", "coordinates": [[32.8357, 39.9088], [32.8423, 39.9088], [32.8489, 39.9088], [32.8555, 39.9088], [32.8621, 39.9088], [32.8687, 39.9088]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Kennedy & Cinnah Bulvarı", "highway": "primary", "lanes": 4, "width": 25, "noMedian": true, "oneway": false, "slope": -0.04, "district": "Kuğulu - Çankaya" },
+      "geometry": { "type": "LineString", "coordinates": [[32.8357, 39.9036], [32.8423, 39.9036], [32.8489, 39.9036], [32.8555, 39.9036], [32.8621, 39.9036], [32.8687, 39.9036]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Çankaya Yıldız & Atakule Bulvarı", "highway": "primary", "lanes": 4, "width": 25, "noMedian": true, "oneway": false, "slope": -0.02, "district": "Çankaya" },
+      "geometry": { "type": "LineString", "coordinates": [[32.8357, 39.8984], [32.8423, 39.8984], [32.8489, 39.8984], [32.8555, 39.8984], [32.8621, 39.8984], [32.8687, 39.8984]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "İnönü Ekspres Bulvarı (Bakanlıklar)", "highway": "primary", "lanes": 4, "width": 26, "noMedian": true, "oneway": false, "slope": 0.0, "district": "Bakanlıklar - Dikmen" },
+      "geometry": { "type": "LineString", "coordinates": [[32.8357, 39.9088], [32.8423, 39.9036], [32.8489, 39.8984]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Kuğulu – Çankaya Çevre Virajı", "highway": "primary", "lanes": 3, "width": 22, "oneway": false, "slope": -0.02, "district": "Kavaklıdere" },
+      "geometry": { "type": "LineString", "coordinates": [[32.8555, 39.8984], [32.8621, 39.9036], [32.8687, 39.9088]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "AOÇ – Hipodrom Çevre Bağlantısı", "highway": "primary", "lanes": 3, "oneway": false, "slope": 0.0, "district": "Anıttepe - Ulus" },
+      "geometry": { "type": "LineString", "coordinates": [[32.8357, 39.9244], [32.8423, 39.9296]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Kızılay 15 Temmuz Meydanı", "landmarkType": "roundabout", "district": "Kızılay" },
+      "geometry": { "type": "Point", "coordinates": [32.8555, 39.9192] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Kuğulu Kavşağı", "landmarkType": "roundabout", "district": "Tunalı" },
+      "geometry": { "type": "Point", "coordinates": [32.8621, 39.9036] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Sıhhiye Hitit Güneşi Kavşağı", "landmarkType": "roundabout", "district": "Sıhhiye" },
+      "geometry": { "type": "Point", "coordinates": [32.8555, 39.9244] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Ulus Meydanı", "landmarkType": "roundabout", "district": "Ulus" },
+      "geometry": { "type": "Point", "coordinates": [32.8555, 39.9296] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Anadolu AOÇ Kavşağı", "landmarkType": "roundabout", "district": "Anıttepe" },
+      "geometry": { "type": "Point", "coordinates": [32.8357, 39.9140] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Anıtkabir (Anıttepe)", "landmarkType": "mausoleum", "district": "Anıttepe" },
+      "geometry": { "type": "Point", "coordinates": [32.8390, 39.9218] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Gençlik Parkı", "landmarkType": "park", "district": "Ulus" },
+      "geometry": { "type": "Point", "coordinates": [32.8456, 39.9270] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Güvenpark", "landmarkType": "park", "district": "Kızılay" },
+      "geometry": { "type": "Point", "coordinates": [32.8522, 39.9166] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Kuğulu Park", "landmarkType": "park", "district": "Tunalı" },
+      "geometry": { "type": "Point", "coordinates": [32.8588, 39.9062] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Kocatepe Camii", "landmarkType": "mosque", "district": "Kocatepe" },
+      "geometry": { "type": "Point", "coordinates": [32.8588, 39.9166] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Atakule", "landmarkType": "tower", "district": "Çankaya" },
+      "geometry": { "type": "Point", "coordinates": [32.8522, 39.9010] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Ankara Kalesi", "landmarkType": "castle", "district": "Ulus" },
+      "geometry": { "type": "Point", "coordinates": [32.8654, 39.9218] }
+    }
+  ]
+}

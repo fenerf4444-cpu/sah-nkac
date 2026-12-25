@@ -1,0 +1,6 @@
+{
+  "name": "Şahin Drift",
+  "description": "İstanbul ve Ankara gece sokaklarında ultra-hassas dokunmatik drift ve polis kovalamaca oyunu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Şahin Drift</string>
+    <string name="subtitle_app">ANKARA • İSTANBUL • İZMİR SOKAKLARI</string>
+    <string name="btn_play">OYNA</string>
+    <string name="btn_campaign">GECE VARDİYASI</string>
+    <string name="btn_garage">GARAJ &amp; MODİFİYE</string>
+    <string name="btn_city_mode">ŞEHİR &amp; MOD</string>
+    <string name="btn_calibration">DOKUNMATİK KALİBRASYON</string>
+    <string name="btn_settings">AYARLAR</string>
+    <string name="btn_about">OSM &amp; HAKKINDA</string>
+    <string name="btn_retry">TEKRAR DENE</string>
+    <string name="btn_resume">DEVAM ET</string>
+    <string name="btn_main_menu">ANA MENÜ</string>
+    <string name="btn_back">GERİ</string>
+    <string name="btn_buy">SATIN AL</string>
+    <string name="btn_select">SEÇ</string>
+    <string name="btn_selected">SEÇİLİ</string>
+    <string name="label_score">SKOR</string>
+    <string name="label_drift">DRİFT</string>
+    <string name="label_time">SÜRE</string>
+    <string name="label_wanted">ARANMA</string>
+    <string name="label_busted">YAKALANDIN!</string>
+    <string name="label_pindown">YAKALANIYORSUN!</string>
+    <string name="label_victory">GÖREV TAMAMLANDI!</string>
+    <string name="label_paused">DURAKLATILDI</string>
+    <string name="label_sensitivity">DİREKSİYON HASSASİYETİ</string>
+    <string name="label_handbrake_threshold">EL FRENİ ÇEKME EŞİĞİ</string>
+    <string name="label_control_mode">KONTROL ŞEMASI</string>
+    <string name="label_osm_credit">© OpenStreetMap contributors</string>
+    <string name="photosensitive_notice">Işık uyarısı: Polis çakarları ve neon efektler içerir. Ayarlardan Işık Hassasiyeti Modu açılabilir.</string>
+</resources>

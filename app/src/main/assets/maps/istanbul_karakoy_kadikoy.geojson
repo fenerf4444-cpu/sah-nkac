@@ -1,0 +1,217 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "city": "istanbul",
+    "title": "İstanbul: Avrupa Yakası • Boğaz Köprüleri • İskeleler • Anadolu Sahil Bulvarları",
+    "attribution": "© OpenStreetMap contributors",
+    "origin": [29.0120, 41.0350],
+    "signStyle": "istanbul_red_white"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "kind": "water", "name": "İstanbul Boğazı" },
+      "geometry": { "type": "Polygon", "coordinates": [[[29.0106, 41.0620], [29.0134, 41.0620], [29.0134, 41.0080], [29.0106, 41.0080], [29.0106, 41.0620]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Meclis-i Mebusan & Beşiktaş Sahil", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Avrupa Yakası", "coastal": true, "tramway": true },
+      "geometry": { "type": "LineString", "coordinates": [[29.0098, 41.0518], [29.0098, 41.0462], [29.0098, 41.0406], [29.0098, 41.0350], [29.0098, 41.0294], [29.0098, 41.0238], [29.0098, 41.0182]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "İstiklal & Galata Kulesi Bulvarı", "highway": "primary", "lanes": 3, "oneway": false, "slope": 0.03, "district": "Taksim - Galata", "cobblestone": true, "tramway": true },
+      "geometry": { "type": "LineString", "coordinates": [[29.0030, 41.0518], [29.0030, 41.0462], [29.0030, 41.0406], [29.0030, 41.0350], [29.0030, 41.0294], [29.0030, 41.0238], [29.0030, 41.0182]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Piyalepaşa & Avrupa Ekspres Yolu", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Avrupa Yakası" },
+      "geometry": { "type": "LineString", "coordinates": [[28.9968, 41.0518], [28.9968, 41.0462], [28.9968, 41.0406], [28.9968, 41.0350], [28.9968, 41.0294], [28.9968, 41.0238], [28.9968, 41.0182]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Haliç & Şişli Çevre Bulvarı", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Avrupa Yakası" },
+      "geometry": { "type": "LineString", "coordinates": [[28.9906, 41.0518], [28.9906, 41.0462], [28.9906, 41.0406], [28.9906, 41.0350], [28.9906, 41.0294], [28.9906, 41.0238], [28.9906, 41.0182]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Üsküdar–Kadıköy Rıhtım Sahil Yolu", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Anadolu Yakası", "coastal": true },
+      "geometry": { "type": "LineString", "coordinates": [[29.0142, 41.0518], [29.0142, 41.0462], [29.0142, 41.0406], [29.0142, 41.0350], [29.0142, 41.0294], [29.0142, 41.0238], [29.0142, 41.0182]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Moda – Bahariye – Acıbadem Cad.", "highway": "primary", "lanes": 3, "oneway": false, "slope": 0.02, "district": "Anadolu Yakası", "tramway": true, "cobblestone": true },
+      "geometry": { "type": "LineString", "coordinates": [[29.0210, 41.0518], [29.0210, 41.0462], [29.0210, 41.0406], [29.0210, 41.0350], [29.0210, 41.0294], [29.0210, 41.0238], [29.0210, 41.0182]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "E-5 & Anadolu Çevre Bulvarı", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Anadolu Yakası" },
+      "geometry": { "type": "LineString", "coordinates": [[29.0272, 41.0518], [29.0272, 41.0462], [29.0272, 41.0406], [29.0272, 41.0350], [29.0272, 41.0294], [29.0272, 41.0238], [29.0272, 41.0182]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Göztepe & TEM Bağlantı Bulvarı", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Anadolu Yakası" },
+      "geometry": { "type": "LineString", "coordinates": [[29.0334, 41.0518], [29.0334, 41.0462], [29.0334, 41.0406], [29.0334, 41.0350], [29.0334, 41.0294], [29.0334, 41.0238], [29.0334, 41.0182]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "15 Temmuz Şehitler Köprüsü", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Avrupa ↔ Anadolu", "bridge": true, "deckHeight": 4.8 },
+      "geometry": { "type": "LineString", "coordinates": [[29.0098, 41.0406], [29.0101, 41.0406], [29.01035, 41.0406], [29.0106, 41.0406], [29.0120, 41.0406], [29.0134, 41.0406], [29.01365, 41.0406], [29.0139, 41.0406], [29.0142, 41.0406]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Galata–Üsküdar Merkez Köprüsü", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Avrupa ↔ Anadolu", "bridge": true, "deckHeight": 4.6 },
+      "geometry": { "type": "LineString", "coordinates": [[29.0098, 41.0350], [29.0101, 41.0350], [29.01035, 41.0350], [29.0106, 41.0350], [29.0120, 41.0350], [29.0134, 41.0350], [29.01365, 41.0350], [29.0139, 41.0350], [29.0142, 41.0350]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Karaköy–Üsküdar Sahil Köprüsü", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Avrupa ↔ Anadolu", "bridge": true, "deckHeight": 4.4 },
+      "geometry": { "type": "LineString", "coordinates": [[29.0098, 41.0294], [29.0101, 41.0294], [29.01035, 41.0294], [29.0106, 41.0294], [29.0120, 41.0294], [29.0134, 41.0294], [29.01365, 41.0294], [29.0139, 41.0294], [29.0142, 41.0294]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Ortaköy – Bebek Sahil Bulvarı", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Ortaköy", "coastal": true },
+      "geometry": { "type": "LineString", "coordinates": [[28.9906, 41.0518], [28.9968, 41.0518], [29.0030, 41.0518], [29.0098, 41.0518]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Barbaros Bulvarı (Beşiktaş)", "highway": "primary", "lanes": 4, "oneway": false, "slope": -0.03, "district": "Avrupa Yakası" },
+      "geometry": { "type": "LineString", "coordinates": [[28.9906, 41.0462], [28.9968, 41.0462], [29.0030, 41.0462], [29.0098, 41.0462]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Dolmabahçe–Maçka Bulvarı", "highway": "primary", "lanes": 3, "oneway": false, "slope": 0.0, "district": "Avrupa Yakası" },
+      "geometry": { "type": "LineString", "coordinates": [[28.9906, 41.0406], [28.9968, 41.0406], [29.0030, 41.0406], [29.0098, 41.0406]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Tarlabaşı Bulvarı (Taksim)", "highway": "primary", "lanes": 4, "oneway": false, "slope": -0.02, "district": "Avrupa Yakası", "underpass": true },
+      "geometry": { "type": "LineString", "coordinates": [[28.9906, 41.0350], [28.9968, 41.0350], [29.0030, 41.0350], [29.0098, 41.0350]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Galip Dede & Bankalar Cad. (Galata)", "highway": "secondary", "lanes": 3, "oneway": false, "slope": 0.03, "district": "Avrupa Yakası", "cobblestone": true, "tramway": true },
+      "geometry": { "type": "LineString", "coordinates": [[28.9906, 41.0294], [28.9968, 41.0294], [29.0030, 41.0294], [29.0098, 41.0294]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Kemankeş & Tersane Cad. (Karaköy)", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Karaköy", "tramway": true },
+      "geometry": { "type": "LineString", "coordinates": [[28.9906, 41.0238], [28.9968, 41.0238], [29.0030, 41.0238], [29.0098, 41.0238]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Eminönü – Ragıp Gümüşpala Sahil", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Eminönü - Haliç", "coastal": true },
+      "geometry": { "type": "LineString", "coordinates": [[28.9906, 41.0182], [28.9968, 41.0182], [29.0030, 41.0182], [29.0098, 41.0182]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Taksim – Dolmabahçe Tünel Yolu", "highway": "primary", "lanes": 3, "oneway": false, "slope": -0.02, "district": "Taksim" },
+      "geometry": { "type": "LineString", "coordinates": [[28.9906, 41.0238], [28.9968, 41.0294], [29.0030, 41.0350]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Kuzguncuk–Çengelköy Sahil Bulv.", "highway": "primary", "lanes": 3, "oneway": false, "slope": 0.0, "district": "Anadolu Yakası", "coastal": true },
+      "geometry": { "type": "LineString", "coordinates": [[29.0142, 41.0518], [29.0210, 41.0518], [29.0272, 41.0518], [29.0334, 41.0518]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Beylerbeyi–Altunizade Bulvarı", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.02, "district": "Anadolu Yakası" },
+      "geometry": { "type": "LineString", "coordinates": [[29.0142, 41.0462], [29.0210, 41.0462], [29.0272, 41.0462], [29.0334, 41.0462]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Üsküdar – Bağlarbaşı Bulvarı", "highway": "primary", "lanes": 3, "oneway": false, "slope": 0.01, "district": "Anadolu Yakası" },
+      "geometry": { "type": "LineString", "coordinates": [[29.0142, 41.0406], [29.0210, 41.0406], [29.0272, 41.0406], [29.0334, 41.0406]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Söğütlüçeşme Cad. (Kadıköy)", "highway": "primary", "lanes": 4, "oneway": false, "slope": -0.02, "district": "Anadolu Yakası", "tramway": true },
+      "geometry": { "type": "LineString", "coordinates": [[29.0142, 41.0350], [29.0210, 41.0350], [29.0272, 41.0350], [29.0334, 41.0350]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Rıhtım – Bahariye Cad.", "highway": "primary", "lanes": 3, "oneway": false, "slope": 0.01, "district": "Kadıköy", "tramway": true },
+      "geometry": { "type": "LineString", "coordinates": [[29.0142, 41.0294], [29.0210, 41.0294], [29.0272, 41.0294], [29.0334, 41.0294]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Bağdat Cad. (Anadolu Sahil)", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Anadolu Yakası" },
+      "geometry": { "type": "LineString", "coordinates": [[29.0142, 41.0238], [29.0210, 41.0238], [29.0272, 41.0238], [29.0334, 41.0238]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Fenerbahçe – Caddebostan Sahil Yolu", "highway": "primary", "lanes": 4, "oneway": false, "slope": 0.0, "district": "Fenerbahçe", "coastal": true },
+      "geometry": { "type": "LineString", "coordinates": [[29.0142, 41.0182], [29.0210, 41.0182], [29.0272, 41.0182], [29.0334, 41.0182]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "road", "name": "Altıyol – Bağdat – Kalamış Bağlantısı", "highway": "primary", "lanes": 3, "oneway": false, "slope": 0.0, "district": "Moda - Kalamış" },
+      "geometry": { "type": "LineString", "coordinates": [[29.0142, 41.0350], [29.0210, 41.0294], [29.0272, 41.0238], [29.0334, 41.0182]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Taksim Cumhuriyet Meydanı", "landmarkType": "roundabout", "district": "Taksim" },
+      "geometry": { "type": "Point", "coordinates": [29.0030, 41.0350] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Karaköy Meydanı", "landmarkType": "roundabout", "district": "Karaköy" },
+      "geometry": { "type": "Point", "coordinates": [29.0098, 41.0238] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Kadıköy Altıyol Boğa Meydanı", "landmarkType": "roundabout", "district": "Kadıköy" },
+      "geometry": { "type": "Point", "coordinates": [29.0210, 41.0350] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Beşiktaş Meydanı", "landmarkType": "roundabout", "district": "Beşiktaş" },
+      "geometry": { "type": "Point", "coordinates": [29.0098, 41.0462] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Galata Kulesi", "landmarkType": "galata", "district": "Avrupa Yakası" },
+      "geometry": { "type": "Point", "coordinates": [29.0061, 41.0266] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Boğaz Köprüsü", "landmarkType": "bridge", "district": "İstanbul Boğazı" },
+      "geometry": { "type": "Point", "coordinates": [29.0120, 41.0406] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Galata Merkez Köprüsü", "landmarkType": "bridge", "district": "İstanbul Boğazı" },
+      "geometry": { "type": "Point", "coordinates": [29.0120, 41.0350] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Kız Kulesi", "landmarkType": "maiden", "district": "İstanbul Boğazı" },
+      "geometry": { "type": "Point", "coordinates": [29.0120, 41.0322] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Karaköy Vapur İskelesi", "landmarkType": "pier", "district": "Karaköy" },
+      "geometry": { "type": "Point", "coordinates": [29.0104, 41.0266] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Kadıköy Vapur İskelesi", "landmarkType": "pier", "district": "Kadıköy" },
+      "geometry": { "type": "Point", "coordinates": [29.0136, 41.0322] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Maçka Demokrasi Parkı", "landmarkType": "park", "district": "Beşiktaş - Şişli" },
+      "geometry": { "type": "Point", "coordinates": [29.0061, 41.0434] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Kadıköy Yoğurtçu Parkı", "landmarkType": "park", "district": "Anadolu Yakası" },
+      "geometry": { "type": "Point", "coordinates": [29.0179, 41.0266] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "landmark", "name": "Fenerbahçe Moda Parkı", "landmarkType": "park", "district": "Moda" },
+      "geometry": { "type": "Point", "coordinates": [29.0179, 41.0210] }
+    }
+  ]
+}
