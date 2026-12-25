@@ -24,9 +24,13 @@ Cloudflare Pages / Netlify için: derleme komutu `npm run build`, yayın klasör
 | H, R, Esc | Korna, aracı düzelt, duraklat |
 | G | Büyük harita (küçük haritaya dokunmak da açar) |
 
+## Radyo
+
+Yayınlar gerçek Türk radyolarıdır; adresleri oyun açılırken [radio-browser.info](https://www.radio-browser.info) dizininden alınır, internet gerekir.
+
 ## Harita verisi
 
-Yollar, sokak adları, bina ayak izleri, su ve mahalleler [Overture Maps](https://overturemaps.org) verisinden gelir: © OpenStreetMap katkıcıları, ODbL. Google Haritalar verisi kullanılmaz; oyun yalnızca Google Haritalar'da konum açan bağlantı verir.
+Yollar, sokak adları, bina ayak izleri, su ve mahalleler [Overture Maps](https://overturemaps.org) verisinden gelir: © OpenStreetMap katkıcıları, ODbL. Google Haritalar kullanılmaz.
 
 Yeniden üretmek için: `tools/fetch_overture.py`, sonra `tools/build_map.py` (çıktı `public/map.json`).
 

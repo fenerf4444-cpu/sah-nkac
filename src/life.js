@@ -42,19 +42,31 @@ export class People {
       if (p.s < 8 || p.s > p.e.len - 8) p.dir *= -1;
       const q = pointOn(p.e, p.s), off = p.off * p.side;
       p.x = q.x - q.dz * off; p.z = q.z + q.dx * off;
-      /* araba yaklaşınca yaya kenara kaçar */
-      const dx = p.x + p.jx - player.x, dz = p.z + p.jz - player.z, d = Math.hypot(dx, dz);
-      let run = false;
-      if (d < 5 && player.speed > 2 && d > 0.01) { const k = (5 - d) * Math.min(1, dt * 14); p.jx += dx / d * k; p.jz += dz / d * k; run = true; }
-      else { p.jx *= Math.exp(-0.7 * dt); p.jz *= Math.exp(-0.7 * dt); }
+      /* yaklaşan aracı görür, yolundan yana doğru kendisi kaçar */
+      const x = p.x + p.jx, z = p.z + p.jz, dx = x - player.x, dz = z - player.z, d = Math.hypot(dx, dz), v = player.speed;
+      if (v > 3) {
+        const ux = player.vx / v, uz = player.vz / v, along = dx * ux + dz * uz, perp = dx * uz - dz * ux;
+        if (along > -2 && along < 7 + v * 1.3 && Math.abs(perp) < 3.4) {
+          if (!p.flee) p.way = Math.sign(perp) || p.side;
+          p.flee = 0.7;
+        }
+      }
+      if (p.flee > 0) {
+        p.flee -= dt;
+        const ux = player.vx / (v || 1), uz = player.vz / (v || 1), pace = (d < 9 ? 9 : 5.5) * dt;
+        let ex = uz * p.way, ez = -ux * p.way;
+        if (solidAt(x + ex * 1.2, z + ez * 1.2)) { p.way = -p.way; ex = -ex; ez = -ez; } /* duvar varsa öbür yana */
+        if (!solidAt(x + ex * pace, z + ez * pace)) { p.jx += ex * pace; p.jz += ez * pace; p.fa = Math.atan2(ex, ez); }
+      } else { p.jx *= Math.exp(-0.5 * dt); p.jz *= Math.exp(-0.5 * dt); }
+      if (d < 1.9 && d > 0.01) { p.jx += dx / d * (1.9 - d); p.jz += dz / d * (1.9 - d); } /* araç asla içinden geçmez */
       p.x += p.jx; p.z += p.jz;
-      const hidden = solidAt(p.x, p.z);
-      const a = Math.atan2(q.dx * p.dir, q.dz * p.dir), sw = Math.sin(t * p.v * (run ? 11 : 5) + p.phase) * (run ? 0.85 : 0.5), k = hidden ? 0 : p.size;
+      const run = p.flee > 0, hidden = solidAt(p.x, p.z);
+      const a = run ? p.fa ?? 0 : Math.atan2(q.dx * p.dir, q.dz * p.dir), sw = Math.sin(t * (run ? 14 : p.v * 5) + p.phase) * (run ? 1.1 : 0.5), k = hidden ? 0 : p.size;
       const rx = Math.cos(a), rz = -Math.sin(a), y = 0.02;
       const put = (mesh, side, h, rotX) => { o.position.set(p.x + rx * side * k, y + h * k, p.z + rz * side * k); o.rotation.set(rotX, a, 0, 'YXZ'); o.scale.setScalar(k); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); };
       put(this.torso, 0, 1.17, 0); put(this.head, 0, 1.66, 0); put(this.hair, 0, 1.68, 0);
       put(this.legs[0], 0.1, 0.83, sw); put(this.legs[1], -0.1, 0.83, -sw);
-      put(this.arms[0], 0.27, 1.42, -sw * 0.8); put(this.arms[1], -0.27, 1.42, sw * 0.8);
+      put(this.arms[0], 0.27, 1.42, run ? -2.3 + sw * 0.4 : -sw * 0.8); put(this.arms[1], -0.27, 1.42, run ? -2.3 - sw * 0.4 : sw * 0.8);
     });
     for (const m of [this.torso, this.head, this.hair, ...this.legs, ...this.arms]) m.instanceMatrix.needsUpdate = true;
   }

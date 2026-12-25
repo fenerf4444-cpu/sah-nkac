@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import * as G from './gfx.js';
 import * as W from './world.js';
 import * as A from './audio.js';
-import { initRoads, MAP, size, edges, pointOn, nodes, nearestRoad, route, routeLength, geo, latlon, hoodAt } from './roads.js';
+import { initRoads, MAP, size, edges, pointOn, nodes, nearestRoad, route, routeLength, geo, hoodAt } from './roads.js';
 import { Effects, Reflection } from './effects.js';
 import { makeCar, simplifierReady } from './carmodel.js';
 import { Body, ChaseCam, syncCar, clamp, damp, wrap } from './car.js';
@@ -59,7 +59,7 @@ function dialogTick(dt) {
 /* ---------- radyo arayüzü ---------- */
 function radioUI() {
   const r = A.radio, st = r.station;
-  $('rName').textContent = `${st.freq} ${st.name}`; $('rSong').textContent = r.on ? `♪ ${r.title}` : 'Radyo kapalı';
+  $('rName').textContent = st.name; $('rSong').textContent = r.on ? `♪ ${r.title}` : 'Radyo kapalı';
   $('radio').style.setProperty('--st', st.color); $('radio').classList.toggle('off', !r.on);
   $('rSmart').classList.toggle('on', r.smart);
   [...$('stationList').children].forEach((b, i) => b.classList.toggle('on', i === r.i && r.on));
@@ -67,13 +67,13 @@ function radioUI() {
 function initRadio() {
   A.STATIONS.forEach((s, i) => {
     const b = document.createElement('button');
-    b.innerHTML = `<i style="color:${s.color}">${s.freq}</i><span><b>${s.name}</b><small>${s.tag}</small></span>`;
+    b.innerHTML = `<i style="color:${s.color}">●</i><span><b>${s.name}</b><small>${s.tag}</small></span>`;
     b.onclick = () => { A.radio.tune(i); $('radioSheet').classList.remove('on'); };
     $('stationList').append(b);
   });
   A.radio.smart = save.set.smart;
   A.radio.listeners.push(radioUI);
-  const R = { prev: () => A.radio.tune(A.radio.i - 1), next: () => A.radio.tune(A.radio.i + 1), skip: () => A.radio.skip(), power: () => A.radio.toggle(),
+  const R = { prev: () => A.radio.tune(A.radio.i - 1), next: () => A.radio.tune(A.radio.i + 1), power: () => A.radio.toggle(),
     open: () => $('radioSheet').classList.toggle('on'), smart: () => { A.radio.smart = save.set.smart = !A.radio.smart; store(); toast(A.radio.smart ? 'Akıllı radyo açık' : 'Akıllı radyo kapalı'); radioUI(); } };
   document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => R[b.dataset.r]());
   Object.assign(actions, { prev: R.prev, next: R.next, skip: R.skip, power: R.power });
@@ -147,7 +147,7 @@ function setTime(name) {
 
 /* ---------- menüye dön ---------- */
 function toMenu(t2 = tab) {
-  state = 'menu'; M = null; restoreRadio(); sayQ = []; sayT = 0; A.hush(); A.quiet(); A.radio.muffle(false); releaseAll();
+  state = 'menu'; M = null; sayQ = []; sayT = 0; A.hush(); A.quiet(); A.radio.muffle(false); releaseAll();
   $('dialog').classList.remove('on'); sheet(null);
   police.clear(); traffic.clear(); effects.clear(); marker.visible = false; if (runner) runner.m.root.visible = false;
   setTime('sunset');
@@ -170,7 +170,6 @@ function reset(start, look) {
   const off = r.e.one ? 0 : r.e.w * 0.2;
   player.place(r.x - Math.cos(yaw) * off, r.z + Math.sin(yaw) * off, yaw);
 }
-const restoreRadio = () => { if (A.radio.back !== undefined) { if (A.radio.i === 2) A.radio.tune(A.radio.back, false); A.radio.back = undefined; } };
 function begin() {
   const u = save.up;
   player.spec = { top: 54 + u.engine * 4.5, acc: 14 + u.engine * 1.8, grip: 15 + u.grip * 1.7, brake: 30 + u.grip * 3 };
@@ -178,7 +177,6 @@ function begin() {
   police.clear(); traffic.clear(); skids.clear(); effects.clear(); cam.reset(); releaseAll(); combo = 0; comboT = 0; slowmo = 0;
   sayQ = []; sayT = 0; heat = 0; driftPts = 0; gps = []; gpsT = 0; copSay = 0; lastStars = -1; street = ''; streetT = 0;
   sheet(null); $('radioSheet').classList.remove('on'); show('hud'); state = 'play';
-  restoreRadio();
   if (save.set.quality !== 'low' && isTouch && innerWidth < innerHeight) toast('Telefonu yan çevirirsen daha keyifli');
 }
 const onRoad = ([lat, lon]) => { const p = geo(lat, lon), r = nearestRoad(p.x, p.z); return { x: r.x, z: r.z }; };
@@ -344,42 +342,41 @@ const mx = x => (x + size.x) * MS, mz = z => (z + size.z) * MS;
 function buildMap() {
   mapImg = document.createElement('canvas'); mapImg.width = size.x * 2 * MS; mapImg.height = size.z * 2 * MS;
   const g = mapImg.getContext('2d');
-  g.fillStyle = '#123a52'; g.fillRect(0, 0, mapImg.width, mapImg.height);
+  g.fillStyle = '#9cc7e8'; g.fillRect(0, 0, mapImg.width, mapImg.height);
   const ring = f => { g.moveTo(mx(f[0]), mz(f[1])); for (let i = 2; i < f.length; i += 2) g.lineTo(mx(f[i]), mz(f[i + 1])); g.closePath(); };
-  g.fillStyle = '#1c2030'; g.beginPath(); for (const r of MAP.land) r.forEach(ring); g.fill('evenodd');
-  g.fillStyle = '#1f3a2c'; g.beginPath(); MAP.parks.forEach(ring); g.fill();
-  g.fillStyle = '#2a3044'; g.beginPath(); for (const [, f] of MAP.buildings) ring(f); g.fill();
+  g.fillStyle = '#f1eee7'; g.beginPath(); for (const r of MAP.land) r.forEach(ring); g.fill('evenodd');
+  g.fillStyle = '#c6e3b4'; g.beginPath(); MAP.parks.forEach(ring); g.fill();
+  g.fillStyle = '#ddd5c9'; g.beginPath(); for (const [, f] of MAP.buildings) ring(f); g.fill();
   g.lineCap = g.lineJoin = 'round';
-  for (const e of edges) { g.strokeStyle = e.bridge ? '#e08a6c' : e.type === 'ana' ? '#c9a24e' : e.type === 'cadde' ? '#8a93ab' : '#59617a'; g.lineWidth = e.w * MS; g.beginPath(); for (const p of e.pts) g.lineTo(mx(p.x), mz(p.z)); g.stroke(); }
+  g.strokeStyle = '#bdb6a8';
+  for (const e of edges) { g.lineWidth = e.w * MS + 2.5; g.beginPath(); for (const p of e.pts) g.lineTo(mx(p.x), mz(p.z)); g.stroke(); }
+  for (const e of edges) { g.strokeStyle = e.bridge ? '#f0a95c' : e.type === 'ana' ? '#f6c653' : e.type === 'cadde' ? '#ffffff' : '#ffffff'; g.lineWidth = e.w * MS; g.beginPath(); for (const p of e.pts) g.lineTo(mx(p.x), mz(p.z)); g.stroke(); }
 }
-/* büyük harita: gerçek sokak ve mahalle adları + Google Haritalar bağlantıları */
+/* büyük harita: gerçek sokak ve mahalle adları + gerçek harita görünümü */
 function bigMap() {
   const wasPlaying = state === 'play';
   if (wasPlaying) { state = 'pause'; A.quiet(); A.radio.muffle(true); releaseAll(); }
-  const [lat, lon] = latlon(player.x, player.z), here = `${lat.toFixed(6)},${lon.toFixed(6)}`;
   sheet(`<h2>Harita</h2><p class="sub">${streetName() || 'Ara sokak'} • ${hoodAt(player.x, player.z)}</p>
     <canvas id="bigMap" width="900" height="900"></canvas>
-    <a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${here}">GOOGLE HARİTALAR'DA AÇ</a>
-    <a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${here}">SOKAK GÖRÜNÜMÜ (GERÇEK YER)</a>
     <p class="sub" style="margin-top:12px">Harita verisi © OpenStreetMap katkıcıları, Overture Maps Foundation (ODbL).</p>
     <button class="btn" data-act="close">KAPAT</button>`, { close: () => { sheet(null); if (wasPlaying) { state = 'play'; A.radio.muffle(false); } } });
   const c = $('bigMap').getContext('2d'), span = 1100, k = 900 / span;
   c.drawImage(mapImg, mx(player.x - span / 2), mz(player.z - span / 2), span * MS, span * MS, 0, 0, 900, 900);
   const P = (x, z) => [(x - player.x) * k + 450, (z - player.z) * k + 450];
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-  const label = (text, x, y, angle, font, color) => { c.save(); c.translate(x, y); c.rotate(angle); c.font = font; c.lineWidth = 5; c.strokeStyle = '#0b0d14'; c.strokeText(text, 0, 0); c.fillStyle = color; c.fillText(text, 0, 0); c.restore(); };
+  const label = (text, x, y, angle, font, color) => { c.save(); c.translate(x, y); c.rotate(angle); c.font = font; c.lineWidth = 5; c.strokeStyle = '#fff'; c.strokeText(text, 0, 0); c.fillStyle = color; c.fillText(text, 0, 0); c.restore(); };
   const done = new Set(), boxes = [];
   for (const e of [...edges].sort((a, b) => b.len - a.len)) {
     if (!e.name || done.has(e.name)) continue;
     const p = pointOn(e, e.len / 2), [x, y] = P(p.x, p.z);
     if (x < 30 || x > 870 || y < 20 || y > 880 || boxes.some(b => Math.hypot(b[0] - x, b[1] - y) < 70)) continue;
     let a = Math.atan2(p.dz, p.dx); if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI;
-    done.add(e.name); boxes.push([x, y]); label(e.name, x, y, a, '600 17px Barlow', '#fff');
+    done.add(e.name); boxes.push([x, y]); label(e.name, x, y, a, '600 17px Barlow', '#2b2f3a');
   }
-  for (const [n, hx, hz] of MAP.hoods) { const [x, y] = P(hx, hz); if (x > 40 && x < 860 && y > 30 && y < 870) label(n.toLocaleUpperCase('tr'), x, y, 0, '900 22px "Barlow Condensed"', '#ffb23d'); }
+  for (const [n, hx, hz] of MAP.hoods) { const [x, y] = P(hx, hz); if (x > 40 && x < 860 && y > 30 && y < 870) label(n.toLocaleUpperCase('tr'), x, y, 0, '900 22px "Barlow Condensed"', '#a0460f'); }
   const tp = targetPoint();
-  if (tp) { const [x, y] = P(tp.x, tp.z); c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(Math.max(16, Math.min(884, x)), Math.max(16, Math.min(884, y)), 13, 0, 7); c.fill(); }
-  c.translate(450, 450); c.rotate(Math.PI - player.yaw); c.fillStyle = '#fff'; c.strokeStyle = '#e0214f'; c.lineWidth = 5;
+  if (tp) { const [x, y] = P(tp.x, tp.z); c.fillStyle = '#e0214f'; c.beginPath(); c.arc(Math.max(16, Math.min(884, x)), Math.max(16, Math.min(884, y)), 13, 0, 7); c.fill(); }
+  c.translate(450, 450); c.rotate(Math.PI - player.yaw); c.fillStyle = '#1a73e8'; c.strokeStyle = '#fff'; c.lineWidth = 5;
   c.beginPath(); c.moveTo(0, -20); c.lineTo(14, 16); c.lineTo(0, 8); c.lineTo(-14, 16); c.closePath(); c.stroke(); c.fill();
 }
 let street = '', streetT = 0;
@@ -496,7 +493,7 @@ function frame(now) {
       else if (driftPts > 12) { const n = Math.round(driftPts); if (M.free) { save.money += n; M.earned += n; } player.nitro = clamp(player.nitro + n / 500, 0, 1); toast(M.free ? `DRIFT +₺${n}` : 'DRIFT! +NİTRO', '#7fd8ff'); driftPts = 0; }
       else if (player.slip < 3) driftPts = 0;
       const what = A.radio.context(police.level, player.speed);
-      if (what === 'chase') toast('📻 Turbo FM • kovalamaca modu', '#ff6b81');
+      if (what === 'chase') toast('📻 Kovalamaca: telsiz araya giriyor', '#ff6b81');
       if (police.level > wantedPrev && wantedPrev === 0 && M.free) say('deniz', CHASE_LINES[1]);
       wantedPrev = police.level;
       if ((gpsT -= dt) <= 0) { gpsT = 0.6; const tp = targetPoint(); gps = tp ? route(player.x, player.z, tp.x, tp.z) : []; }
@@ -547,6 +544,21 @@ function frame(now) {
   }
 }
 
+/* ---------- telefonun geri tuşu: tarayıcıdan çıkmaz, oyunda bir geri gider ---------- */
+function guard() { if (!history.state?.oyun) history.pushState({ oyun: 1 }, ''); }
+function goBack() {
+  if ($('radioSheet').classList.contains('on')) { $('radioSheet').classList.remove('on'); return; }
+  if ($('sheet').classList.contains('on')) {
+    const c = $('sheetCard'), b = c.querySelector('[data-act="close"], [data-act="back"]');
+    if (b) b.click();
+    else if (state === 'pause') c.querySelector('[data-act="menu"]')?.click();
+    else toMenu(M?.free ? 'free' : 'story'); /* bölüm sonu ekranı */
+    return;
+  }
+  if (state === 'play') { pause(); return; }
+  if (state === 'menu' && tab !== 'story') switchTab('story');
+}
+
 /* ---------- açılış ---------- */
 async function boot() {
   if (isTouch) document.body.classList.add('touch');
@@ -574,14 +586,15 @@ async function boot() {
   Object.assign(actions, { camera: () => { if (state === 'play') { cam.mode = (cam.mode + 1) % 3; cam.reset(); toast(['Yakın takip', 'Uzak takip', 'Kaput kamerası'][cam.mode]); } },
     pause, horn: () => { if (state === 'play') A.sfx('horn'); },
     reset: () => { if (state !== 'play' || player.speed > 8) return; const r = nearestRoad(player.x, player.z), p = pointOn(r.e, r.s); let yaw = Math.atan2(p.dx, p.dz); if (Math.cos(yaw - player.yaw) < 0) yaw += Math.PI; player.place(r.x, r.z, yaw); cam.reset(); } });
-  $('btnPause').onclick = pause; $('map').onclick = $('place').onclick = bigMap; actions.map = () => { if (state === 'play') bigMap(); }; $('btnCam').onclick = actions.camera;
+  $('btnPause').onclick = pause; $('map').onclick = $('place').onclick = bigMap; actions.skip = () => A.radio.tune(A.radio.i + 1); actions.map = () => { if (state === 'play') bigMap(); }; $('btnCam').onclick = actions.camera;
   $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { A.sfx('ui'); switchTab(b.dataset.tab); });
-  addEventListener('pointerdown', () => A.unlock(), { capture: true });
-  addEventListener('keydown', () => A.unlock(), { capture: true });
+  addEventListener('pointerdown', () => { A.unlock(); A.radio.resume(); guard(); }, { capture: true });
+  addEventListener('keydown', () => { A.unlock(); A.radio.resume(); guard(); }, { capture: true });
+  addEventListener('popstate', () => { goBack(); guard(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
   $('loadBar').style.width = '100%';
   toMenu('story');
   renderer.setAnimationLoop(frame);
-  window.__game = { route, targetPoint, geo, camera, van: runner, player, police, save, startChapter: i => startChapter(CHAPTERS[i]), startFree, toMenu, info: () => renderer.info, get state() { return state; }, get M() { return M; } };
+  window.__game = { people, effects, events, route, targetPoint, geo, camera, van: runner, player, police, save, startChapter: i => startChapter(CHAPTERS[i]), startFree, toMenu, info: () => renderer.info, get state() { return state; }, get M() { return M; } };
 }
 boot();

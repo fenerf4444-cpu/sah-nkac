@@ -46,6 +46,13 @@ composer.addPass(new RenderPass(scene, camera));
 export const ao = new GTAOPass(scene, camera, 256, 256);
 ao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 12 });
 ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+/* duman, kıvılcım gibi saydam nesneler gölge hesabına girerse kara bulut gibi görünür: gizle */
+const hideForAO = ao._overrideVisibility.bind(ao);
+ao._overrideVisibility = () => {
+  hideForAO();
+  scene.traverseVisible(o => { if (o.isSprite || (o.isMesh && !Array.isArray(o.material) && o.material.transparent)) ao._visibilityCache.push(o); });
+  for (const o of ao._visibilityCache) o.visible = false;
+};
 composer.addPass(ao);
 export const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.45, 0.95);
 composer.addPass(bloom);

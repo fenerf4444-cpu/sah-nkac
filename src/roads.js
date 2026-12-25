@@ -108,7 +108,6 @@ export function route(x, z, tx, tz) {
 }
 export const routeLength = pts => pts.reduce((L, p, i) => L + (i ? Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z) : 0), 0);
 export function geo(lat, lon) { const [la, lo, kx, kz] = MAP.geo; return { x: (lon - lo) * kx, z: -(lat - la) * kz }; }
-export function latlon(x, z) { const [la, lo, kx, kz] = MAP.geo; return [la - z / kz, lo + x / kx]; }
 export function hoodAt(x, z) {
   let best = '', d = 1e18;
   for (const [n, hx, hz] of MAP.hoods) { const q = (hx - x) ** 2 + (hz - z) ** 2; if (q < d) { d = q; best = n; } }
