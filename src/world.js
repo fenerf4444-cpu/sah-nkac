@@ -110,9 +110,9 @@ function normalsFrom(canvas, k) {
   return out;
 }
 function facade(kind, seed) {
-  const R = rng(seed), W = 512;
+  const R = rng(seed), W = 512, Q = matchMedia('(pointer:coarse)').matches ? 1 : 2;
   const maps = {};
-  const cv = ['map', 'emi', 'rgh'].map(() => { const c = document.createElement('canvas'); c.width = c.height = W; return c.getContext('2d'); });
+  const cv = ['map', 'emi', 'rgh'].map(() => { const c = document.createElement('canvas'); c.width = c.height = W * Q; const g = c.getContext('2d'); g.scale(Q, Q); return g; });
   const [m, e, r] = cv;
   if (kind === 'glass') { m.fillStyle = '#6d8296'; m.fillRect(0, 0, W, W); r.fillStyle = '#222'; r.fillRect(0, 0, W, W); }
   else {
@@ -142,12 +142,18 @@ function facade(kind, seed) {
       if (R() < 0.25) { m.fillStyle = '#8b6b47'; for (let k = 0; k < 6; k++) m.fillRect(wx, wy + k * 7, ww, 4); }
       m.fillStyle = '#e9e4da'; m.fillRect(wx + ww / 2 - 2, wy, 4, wh); m.fillRect(wx, wy + 26, ww, 3);
       m.fillStyle = 'rgba(0,0,0,.28)'; m.fillRect(wx - 9, wy + wh + 6, ww + 18, 7);
+      /* denizlik, lento, pencere içi gölge, yağmur izi */
+      m.fillStyle = '#d9d4c9'; m.fillRect(wx - 8, wy + wh + 2, ww + 16, 5); m.fillRect(wx - 7, wy - 11, ww + 14, 5);
+      m.fillStyle = 'rgba(0,0,0,.45)'; m.fillRect(wx, wy, ww, 5); m.fillRect(wx, wy, 4, wh);
+      m.fillStyle = 'rgba(255,255,255,.12)'; m.beginPath(); m.moveTo(wx + 8, wy + wh); m.lineTo(wx + 34, wy); m.lineTo(wx + 46, wy); m.lineTo(wx + 20, wy + wh); m.fill();
+      if (R() < 0.4) { const sg = m.createLinearGradient(0, wy + wh + 8, 0, wy + wh + 34); sg.addColorStop(0, 'rgba(60,50,40,.22)'); sg.addColorStop(1, 'rgba(60,50,40,0)'); m.fillStyle = sg; m.fillRect(wx + R() * 40, wy + wh + 8, 10 + R() * 20, 26); }
+      if (R() < 0.14) { const hue = [15, 205, 140][Math.floor(R() * 3)]; m.fillStyle = `hsl(${hue},28%,38%)`; for (const dx of [-17, ww + 3]) { m.fillRect(wx + dx, wy - 3, 14, wh + 6); m.fillStyle = `hsl(${hue},28%,30%)`; for (let k = 4; k < wh; k += 8) m.fillRect(wx + dx + 2, wy + k, 10, 3); m.fillStyle = `hsl(${hue},28%,38%)`; } }
       if (on) { e.fillStyle = warm; e.fillRect(wx + 2, wy + 2, ww - 4, wh - 4); e.fillStyle = '#000'; e.fillRect(wx + ww / 2 - 2, wy, 4, wh); e.fillRect(wx, wy + 26, ww, 3); }
     }
   }
   if (kind !== 'glass') { m.fillStyle = 'rgba(0,0,0,.2)'; for (let fy = 0; fy < 4; fy++) m.fillRect(0, fy * F + F - 4, W, 4); }
-  for (const [k, c, s] of [['map', m, true], ['emi', e, true], ['rgh', r, false]]) maps[k] = canvasTex(W, W, x => x.drawImage(c.canvas, 0, 0), s);
-  const nor = canvasTex(W, W, x => x.putImageData(normalsFrom(r.canvas, kind === 'glass' ? 1 : 3.2), 0, 0), false);
+  for (const [k, c, s] of [['map', m, true], ['emi', e, true], ['rgh', r, false]]) maps[k] = canvasTex(W * Q, W * Q, x => x.drawImage(c.canvas, 0, 0), s);
+  const nor = canvasTex(W * Q, W * Q, x => x.putImageData(normalsFrom(r.canvas, kind === 'glass' ? 1 : 3.2), 0, 0), false);
   const mat = new THREE.MeshStandardMaterial({ map: maps.map, normalMap: nor, emissive: 0xffffff, emissiveMap: maps.emi, roughnessMap: maps.rgh, roughness: 1, metalness: kind === 'glass' ? 0.55 : 0.05, vertexColors: true });
   lit.push([mat, 0, 1.25]);
   return cast(mat);
@@ -244,6 +250,24 @@ export function buildWorld() {
     roadMats.push(roadMat[set]);
   }
   roadMat.junction = pbr('asphalt_04', { polygonOffset: true, polygonOffsetFactor: -5, normalScale: new THREE.Vector2(0.55, 0.55) }); roadMats.push(roadMat.junction);
+  /* dünya konumuna bağlı ton değişimi ve ince mıcır taneleri */
+  for (const m of roadMats) {
+    m.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vRoad;').replace('#include <project_vertex>', '#include <project_vertex>\nvRoad=(modelMatrix*vec4(transformed,1.0)).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec2 vRoad;
+float rh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(rh(i),rh(i+vec2(1,0)),f.x),mix(rh(i+vec2(0,1)),rh(i+vec2(1,1)),f.x),f.y);}`)
+        .replace('#include <map_fragment>', `#include <map_fragment>
+  float big=rn(vRoad*0.07)*0.6+rn(vRoad*0.31)*0.4;
+  float grain=rh(floor(vRoad*38.0));
+  float near_=1.0-smoothstep(8.0,45.0,length(vViewPosition));
+  diffuseColor.rgb*=0.78+big*0.42+(grain-0.5)*0.34*near_;`);
+    };
+    m.customProgramCacheKey = () => 'asfalt';
+  }
+  const wear = new THREE.MeshStandardMaterial({ color: 0x08080a, transparent: true, opacity: 0.2, roughness: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, vertexColors: true });
+  const hole = new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, g => { g.fillStyle = '#4a4744'; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.strokeStyle = '#1c1b1a'; g.lineWidth = 7; g.stroke(); g.lineWidth = 4; for (const r of [44, 26]) { g.beginPath(); g.arc(64, 64, r, 0, 7); g.stroke(); } for (let k = 0; k < 8; k++) { g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + Math.cos(k * 0.785) * 44, 64 + Math.sin(k * 0.785) * 44); g.stroke(); } }), transparent: true, alphaTest: 0.5, metalness: 0.7, roughness: 0.45, polygonOffset: true, polygonOffsetFactor: -4, vertexColors: true });
   const texOf = { ana: roadMat.asphalt_04, cadde: roadMat.asphalt_04, kopru: roadMat.asphalt_04, sokak: roadMat.asphalt_02, dar: roadMat.cobblestone_floor_08 };
 
   /* --- yollar --- */
@@ -276,6 +300,15 @@ export function buildWorld() {
         strip(M.curb, e, t0, t1, side * h - 0.14, side * h + 0.14, 0.05, WHITE, 2);
       }
       if (e.type === 'ana' || e.type === 'cadde' || e.type === 'kopru') strip(M.paint, e, t0, t1, side * (h - 0.5) - 0.07, side * (h - 0.5) + 0.07, 0.036);
+    }
+    if (e.type !== 'dar') {
+      for (const c of e.lanes > 1 ? [-h * 0.72, -h * 0.26, h * 0.26, h * 0.72] : [-h * 0.45, h * 0.45])
+        for (const o of [-0.72, 0.72]) strip(wear, e, t0, t1, c + o - 0.24, c + o + 0.24, 0.031);
+      for (let s = t0 + 8 + R() * 30; s < t1 - 6; s += 30 + R() * 45) {
+        const p = pointOn(e, s), o = (R() - 0.5) * h * 1.3, x = p.x - p.dz * o, z = p.z + p.dx * o, r = 0.46;
+        quad(hole, [x - r, 0.033, z + r], [x + r, 0.033, z + r], [x + r, 0.033, z - r], [x - r, 0.033, z - r], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+        if (R() < 0.6) { const s0 = s + 6 + R() * 12, o0 = (R() - 0.5) * h; if (s0 + 4 < t1) strip(wear, e, s0, s0 + 1.5 + R() * 3, o0 - 0.8, o0 + 0.8, 0.032); }
+      }
     }
     if (e.type === 'sokak' || e.type === 'dar') continue;
     if (e.lanes > 1 && !e.one) for (const o of [-0.2, 0.2]) strip(M.yellow, e, t0, t1, o - 0.07, o + 0.07, 0.036);
@@ -524,6 +557,13 @@ export function buildWorld() {
       cyl(stoneMat, r * 0.92, r, 36, x, 18, z, 28); cyl(stoneMat, r * 1.16, r * 1.16, 1.2, x, 36.5, z, 28);
       cyl(M.facades[2], r * 0.86, r * 0.86, 7, x, 40.5, z, 24); cyl(stoneMat, r, r, 0.8, x, 44.4, z, 28);
       mesh(new THREE.ConeGeometry(r, 16, 28), lead, x, 52.8, z); cyl(gold, 0.15, 0.15, 5, x, 63, z, 6); addPost(x, z, r);
+    } else if (m.k === 'saat') {
+      /* saat kulesi */
+      mesh(new THREE.BoxGeometry(7.4, 1.2, 7.4), stoneMat, x, 0.6, z); mesh(new THREE.BoxGeometry(4.6, 17, 4.6), stoneMat, x, 9.5, z);
+      mesh(new THREE.BoxGeometry(5.6, 0.7, 5.6), stoneMat, x, 18.3, z); mesh(new THREE.BoxGeometry(3.6, 4.4, 3.6), stoneMat, x, 20.8, z);
+      const face = new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, g => { g.fillStyle = '#f5efdc'; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill(); g.strokeStyle = '#2a2118'; g.lineWidth = 6; g.stroke(); g.lineWidth = 5; g.beginPath(); g.moveTo(64, 20); g.lineTo(64, 64); g.lineTo(96, 76); g.stroke(); }), transparent: true, emissive: 0x554a30 });
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, o = mesh(new THREE.PlaneGeometry(2.8, 2.8), face, x + Math.sin(a) * 1.82, 20.9, z + Math.cos(a) * 1.82); o.rotation.y = a; o.castShadow = false; }
+      mesh(new THREE.ConeGeometry(3, 4.6, 8), lead, x, 25.3, z); cyl(gold, 0.08, 0.08, 2.4, x, 28.6, z, 6); addPost(x, z, 3.6);
     } else {
       mesh(new THREE.BoxGeometry(34 * s, 14, 30 * s), stoneMat, x, 7, z);
       cyl(stoneMat, 11.5 * s, 12 * s, 4, x, 16, z, 24); mesh(dome(11 * s), lead, x, 18, z); mesh(new THREE.ConeGeometry(0.6, 5, 8), gold, x, 18 + 11 * s + 2, z);

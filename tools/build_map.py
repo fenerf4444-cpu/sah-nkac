@@ -1,13 +1,15 @@
-"""İndirilen veriyi oyun haritasına (public/map.json) çevirir. python tools/build_map.py VERI_KLASORU"""
+"""İndirilen veriyi oyun haritasına (public/map.json) çevirir. python tools/build_map.py VERI_KLASORU sehir"""
 import json, math, sys, random, collections
 from shapely.geometry import shape, box, Point, LineString, Polygon, MultiPolygon
 from shapely.ops import unary_union, transform, substring
 from shapely.geometry.polygon import orient
 from shapely.strtree import STRtree
 
-D = sys.argv[1]
+D, CITY = sys.argv[1], sys.argv[2]
+sys.path.insert(0, __file__.rsplit('/', 1)[0])
+from cities import CITIES
 load = lambda n: json.load(open(f'{D}/{n}.json'))
-LAT0, LON0 = 41.0232, 28.9710
+LAT0, LON0 = CITIES[CITY]['center']
 KX, KZ = math.cos(math.radians(LAT0)) * 111320, 110950
 def proj(lon, lat, z=None): return ((lon - LON0) * KX, -(lat - LAT0) * KZ)
 geom = lambda r: transform(proj, shape(r['geometry']))
@@ -127,12 +129,12 @@ for p in polys(blocked):
 marks = []
 road_lines = [LineString(e[2]).buffer(WIDTH[e[3]] / 2) for e in E]
 rt = STRtree(road_lines)
-for kind, lat, lon, want in [('galata', 41.02562, 28.97416, 11), ('cami', 41.01609, 28.96391, 34), ('cami', 41.01688, 28.97196, 28)]:
+for kind, lat, lon, want in CITIES[CITY]['marks']:
     p = Point(proj(lon, lat))
     d = road_lines[rt.nearest(p)].distance(p)
     s = round(max(0.45, min(1, (d - 1) / want)), 2)
     marks.append({'k': kind, 'x': round(p.x, 1), 'z': round(p.y, 1), 's': s})
-mark_area = unary_union([Point(m['x'], m['z']).buffer({'galata': 13, 'cami': 34}[m['k']] * m['s']) for m in marks])
+mark_area = unary_union([Point(m['x'], m['z']).buffer({'galata': 13, 'cami': 34, 'saat': 8}[m['k']] * m['s']) for m in marks])
 
 # ---------- binalar ----------
 random.seed(1971)
@@ -179,6 +181,6 @@ for p in polys(AREA.difference(water)):
 out = {'geo': [LAT0, LON0, KX, KZ], 'size': [XMAX, ZMAX], 'nodes': nodes, 'names': names,
        'edges': [[ids[u], ids[v], t, ni[nm], one, br, dm(cs)] for u, v, cs, t, nm, one, br in E],
        'buildings': B, 'land': land, 'walls': walls, 'parks': parks, 'hoods': hoods, 'marks': marks}
-json.dump(out, open('public/map.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+json.dump(out, open(f'public/maps/{CITY}.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 print('düğüm', len(nodes), 'yol', len(E), 'bina', len(B), 'bariyer', len(walls), 'park', len(parks), 'mahalle', len(hoods), 'köprü', sum(e[6] for e in E), marks)
 print(collections.Counter(e[4] for e in E if e[6]))

@@ -28,6 +28,7 @@ const SpeedShader = {
     c/=8.0;
     float a = atan(d.y,d.x); float n = fract(sin(floor(a*90.0)*91.7+floor(uTime*24.0)*13.3)*4375.5);
     c += vec3(0.5,0.65,0.9)*step(0.965,n)*smoothstep(0.42,0.8,r)*uNitro*0.55;
+    c += vec3(0.75,0.78,0.85)*step(0.982,n)*smoothstep(0.5,0.85,r)*smoothstep(0.55,1.0,uSpeed)*0.22;  /* hız çizgileri */
     float lum = dot(c, vec3(0.2126,0.7152,0.0722));
     c = mix(vec3(lum), c, 1.14);                                   /* doygunluk */
     c = mix(c, c*c*(3.0-2.0*c), 0.22);                             /* kontrast */
@@ -101,7 +102,7 @@ export async function loadAssets() {
     TEX[s] = {};
     for (const k of ['diff', 'nor', 'rough']) {
       jobs.push(texLoader.loadAsync(`./tex/${s}_${k}.jpg`).then(t => {
-        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
         if (k === 'diff') t.colorSpace = THREE.SRGBColorSpace;
         TEX[s][k] = t;
       }));
@@ -142,7 +143,7 @@ export function canvasTex(w, h, draw, srgb = true) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }

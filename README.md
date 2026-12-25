@@ -26,6 +26,10 @@ Cloudflare Pages / Netlify için: derleme komutu `npm run build`, yayın klasör
 | V | Ara gaz |
 | C / 🚁 | Kamera: yakın, uzak, kaput, helikopter |
 
+## Şehirler ve kolaylık
+
+İstanbul (hikâye), Ankara, İzmir ve Şanlıurfa (şehir görevleri). Haritalar `public/maps/`; yeniden üretmek için `tools/fetch_overture.py SURUM KLASOR sehir` ve `tools/build_map.py KLASOR sehir`. Ayarlar: zorluk, otomatik gaz, sürüş yardımı.
+
 ## Garaj ve hasar
 
 Garajda egzoz/turbo ses ayarı ve görünüm modifiyesi (`src/mods.js`). Çarpmalar göçük, çatlak cam, kopan parça, duman ve sonunda motor yangını yapar (`src/damage.js`).
@@ -38,7 +42,7 @@ Yayınlar gerçek Türk radyolarıdır; adresleri oyun açılırken [radio-brows
 
 Yollar, sokak adları, bina ayak izleri, su ve mahalleler [Overture Maps](https://overturemaps.org) verisinden gelir: © OpenStreetMap katkıcıları, ODbL. Google Haritalar kullanılmaz.
 
-Yeniden üretmek için: `tools/fetch_overture.py`, sonra `tools/build_map.py` (çıktı `public/map.json`).
+Yeniden üretmek için: `tools/fetch_overture.py`, sonra `tools/build_map.py` (çıktı `public/maps/*.json`).
 
 ## Yapı
 

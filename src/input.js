@@ -10,33 +10,55 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
-export function bindTouch() {
+/* Her parmak ayrı izlenir: gaz + fren + direksiyon + nitro aynı anda basılabilir,
+   parmağı bir pedaldan ötekine kaydırınca pedal da değişir. */
+const fingers = new Map();
+function syncPedals() {
   for (const b of document.querySelectorAll('#touch button[data-k]')) {
-    const k = b.dataset.k, up = () => { touchState[k] = false; b.classList.remove('down'); };
-    b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); touchState[k] = true; b.classList.add('down'); });
-    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
-    b.addEventListener('contextmenu', e => e.preventDefault());
+    const on = [...fingers.values()].includes(b.dataset.k);
+    touchState[b.dataset.k] = on; b.classList.toggle('down', on);
   }
+}
+/* click yerine pointerdown: başka parmak ekrandayken de çalışır */
+export function tap(el, fn) {
+  el.addEventListener('pointerdown', e => { e.preventDefault(); fn(e); });
+  el.addEventListener('click', e => { if (!e.detail) fn(e); }); /* klavye */
+}
+export function bindTouch() {
+  const pedal = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('#touch button[data-k]')?.dataset.k;
+  const touch = document.getElementById('touch');
+  touch.addEventListener('contextmenu', e => e.preventDefault());
+  touch.addEventListener('pointerdown', e => {
+    const b = e.target.closest('button[data-k]'); if (!b) return;
+    e.preventDefault(); fingers.set(e.pointerId, b.dataset.k); syncPedals();
+  });
+  addEventListener('pointermove', e => {
+    if (!fingers.has(e.pointerId)) return;
+    const k = pedal(e); if (k && k !== fingers.get(e.pointerId)) { fingers.set(e.pointerId, k); syncPedals(); }
+  });
+  const lift = e => { if (fingers.delete(e.pointerId)) syncPedals(); };
+  addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
+
   const zone = document.getElementById('steerZone'), knob = document.getElementById('knob');
   let id = null, x0 = 0;
   zone.addEventListener('pointerdown', e => {
-    id = e.pointerId; x0 = e.clientX; zone.setPointerCapture(id);
+    e.preventDefault(); id = e.pointerId; x0 = e.clientX;
     const r = zone.getBoundingClientRect(); knob.style.left = e.clientX - r.left + 'px'; knob.style.top = e.clientY - r.top + 'px'; knob.style.opacity = 1; knob.style.transform = '';
   });
-  zone.addEventListener('pointermove', e => {
+  addEventListener('pointermove', e => {
     if (e.pointerId !== id) return;
-    const R = 70; let d = e.clientX - x0;
+    const R = 62; let d = e.clientX - x0;
     if (Math.abs(d) > R) { x0 = e.clientX - Math.sign(d) * R; d = Math.sign(d) * R; }
-    const v = d / R; touchState.steer = Math.sign(v) * Math.pow(Math.abs(v), 1.25);
+    const v = Math.abs(d) < 4 ? 0 : d / R; touchState.steer = Math.sign(v) * Math.pow(Math.abs(v), 1.15);
     knob.style.transform = `translateX(${d}px)`;
   });
   const end = e => { if (e.pointerId !== id) return; id = null; touchState.steer = 0; knob.style.opacity = 0; };
-  zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
 }
-export function releaseAll() { for (const k in keys) keys[k] = false; Object.assign(touchState, { gas: false, brake: false, left: false, right: false, hand: false, nitro: false, steer: 0 }); }
+export function releaseAll() { fingers.clear(); document.querySelectorAll('#touch button.down').forEach(b => b.classList.remove('down')); for (const k in keys) keys[k] = false; Object.assign(touchState, { gas: false, brake: false, left: false, right: false, hand: false, nitro: false, steer: 0 }); }
 
 let padPrev = [];
-export function read() {
+export function read(autoGas = false) {
   const t = touchState;
   const out = {
     throttle: keys.KeyW || keys.ArrowUp || t.gas ? 1 : 0,
@@ -53,5 +75,6 @@ export function read() {
     for (const [i, a] of [[3, 'camera'], [8, 'rev'], [9, 'pause'], [4, 'prev'], [5, 'next'], [2, 'horn']]) if (p.buttons[i]?.pressed && !padPrev[i]) actions[a]?.();
     padPrev = p.buttons.map(b => b.pressed);
   }
+  if (autoGas && !out.brake) out.throttle = 1;
   return out;
 }

@@ -1,4 +1,4 @@
-/* Gerçek yol ağı (public/map.json, OpenStreetMap/Overture). Trafik, polis, GPS ve şehir kurucu bunu paylaşır. */
+/* Gerçek yol ağı (public/maps/*.json, OpenStreetMap/Overture). Trafik, polis, GPS ve şehir kurucu bunu paylaşır. */
 export const TYPES = { /* sürüş keyfi için gerçek ölçüden geniş */
   ana:   { w: 21, lanes: 2, walk: 2.4, speed: 17 },
   cadde: { w: 16.5, lanes: 2, walk: 1.9, speed: 13 },

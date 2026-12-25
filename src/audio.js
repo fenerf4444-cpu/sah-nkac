@@ -1,5 +1,14 @@
 /* Motor, lastik, rüzgâr, siren ve çarpma sesleri tarayıcıda üretilir; radyo internetten canlı çalar. */
 let ac, master, sfxBus, noiseBuf, eng, sqk, wind, siren, heli;
+import engineUrl from './engine-worklet.js?url&no-inline';
+let motor = null; /* örnek örnek hesaplanan motor; desteklenmezse osilatörler çalışır */
+async function loadMotor() {
+  try {
+    await ac.audioWorklet.addModule(engineUrl);
+    const node = new AudioWorkletNode(ac, 'sahin-engine', { numberOfInputs: 0, outputChannelCount: [1] });
+    node.connect(eng.body); eng.f.disconnect(); eng.lope.disconnect(); motor = node.parameters;
+  } catch (e) { console.warn('motor sesi yedekte', e); }
+}
 export const settings = { music: 0.7, sfx: 0.85, voice: true };
 
 export function unlock() {
@@ -35,6 +44,7 @@ export function unlock() {
   siren = { g: gain(0, sfxBus), o: ac.createOscillator() };
   siren.o.type = 'square'; const sf = ac.createBiquadFilter(); sf.type = 'lowpass'; sf.frequency.value = 2200; siren.o.connect(sf); sf.connect(siren.g); siren.o.start();
   radio.start();
+  if (ac.audioWorklet) loadMotor();
 }
 function gain(v, to) { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; }
 function curve(k) { const c = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; c[i] = Math.tanh(x * k) / Math.tanh(k); } return c; }
@@ -74,7 +84,11 @@ export function engine(rpm, throttle, speed, slip, boost, copDist, heliOn, t) {
   for (const { o, mul } of eng.o) set(o.frequency, f * mul, 0.022);
   set(eng.f.frequency, 320 + rpm * 2100 + thr * 1100);
   set(eng.body.gain, E.bass); set(eng.pipe.gain, E.pipe); set(eng.pipe.frequency, 180 + rpm * 190);
-  set(eng.g.gain, (0.055 + thr * 0.1 + rpm * 0.05) * E.loud);
+  if (motor) {
+    set(motor.get('rpm'), 850 + rpm * 5400 + (boost ? 500 : 0), 0.03);
+    set(motor.get('load'), thr, 0.05); set(motor.get('grit'), E.grit, 0.1); set(motor.get('loud'), E.loud, 0.1);
+    set(eng.g.gain, 0.16 + thr * 0.1 + rpm * 0.08);
+  } else set(eng.g.gain, (0.055 + thr * 0.1 + rpm * 0.05) * E.loud);
   set(eng.rumble.gain, E.grit * (0.25 + thr * 0.3));
   set(eng.lope.frequency, 7 + rpm * 16); set(eng.lopeG.gain, E.grit * 0.075 * Math.max(0, 1 - rpm * 1.7));
   /* turbo: gazda dolar, gaz kesince boşaltır */
@@ -89,7 +103,7 @@ export function engine(rpm, throttle, speed, slip, boost, copDist, heliOn, t) {
   prevThr = thr;
   let pops = 0;
   if (popN > 0 && (popT -= dt) <= 0) { popN--; popT = 0.04 + Math.random() * 0.13; pop(0.55 + Math.random() * 0.45); pops = 1; }
-  set(sqk.g.gain, Math.min(0.2, Math.max(0, slip - 3) * 0.022)); set(sqk.f.frequency, 1100 + slip * 25);
+  set(sqk.g.gain, Math.min(0.24, Math.max(0, slip - 3) * 0.026) * (0.8 + Math.random() * 0.4)); set(sqk.f.frequency, 950 + slip * 30 + Math.sin(t * 33) * 90);
   set(wind.g.gain, Math.min(0.32, (speed / 60) ** 2 * 0.32) + (boost ? 0.15 : 0)); set(wind.f.frequency, 350 + speed * 16 + (boost ? 900 : 0));
   set(siren.g.gain, copDist < 200 ? 0.075 * (1 - copDist / 200) ** 1.5 : 0, 0.1);
   siren.o.frequency.setTargetAtTime(Math.sin(t * 3.6) > 0 ? 960 : 720, ac.currentTime, 0.07);

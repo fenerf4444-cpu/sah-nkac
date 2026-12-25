@@ -75,7 +75,7 @@ export class Body {
     }
     this.shiftT = Math.max(0, this.shiftT - dt);
     if (inp.throttle > 0 && vf > -0.5) {
-      const curve = 1 - Math.pow(clamp(av / top, 0, 1), 2.2);
+      const curve = 1 - Math.pow(clamp(av / top, 0, 1), 2.6);
       vf += inp.throttle * (S.acc * (this.boost ? 1.75 : 1)) * curve * (this.shiftT > 0 ? 0.35 : 1) * (1.15 - 0.05 * this.gear) * dt;
     }
     if (inp.brake > 0) {
@@ -87,19 +87,19 @@ export class Body {
     if (av > top) vf = damp(vf, Math.sign(vf) * top, 1.5, dt);
 
     /* direksiyon: hızlı tepki, hıza duyarlı açı */
-    this.steer = damp(this.steer, inp.steer, Math.abs(inp.steer) > Math.abs(this.steer) ? 11 : 15, dt);
-    const lock = 0.62 / (1 + av / 19);
+    this.steer = damp(this.steer, inp.steer, Math.abs(inp.steer) > Math.abs(this.steer) ? 15 : 19, dt);
+    const lock = 0.64 / (1 + av / 24);
     let yawT = -vf * Math.tan(this.steer * lock) / 2.6;
     const gripG = S.grip * (1 - wet * 0.22) * (inp.hand ? 1.35 : 1);
     const maxW = gripG / Math.max(6, av);
     yawT = clamp(yawT, -maxW * 1.12, maxW * 1.12);
     if (inp.hand && av > 8) yawT *= 1.35;
-    this.w = damp(this.w, yawT, inp.hand ? 5 : 10, dt);
+    this.w = damp(this.w, yawT, inp.hand ? 6 : 13, dt);
     this.yaw = wrap(this.yaw + this.w * dt);
 
     /* yanal tutunma: el freninde ve sert gazda arka kayar */
     const sliding = Math.abs(vl) > 4.5;
-    let k = inp.hand ? 1.3 : sliding ? 3.2 : 8.5;
+    let k = inp.hand ? 1.3 : sliding ? 3.6 : 10;
     k *= 1 - wet * 0.3;
     let wx = fx * vf + rx * vl, wz = fz * vf + rz * vl;
     const nfx = Math.sin(this.yaw), nfz = Math.cos(this.yaw), nrx = -nfz, nrz = nfx;
@@ -179,8 +179,10 @@ export class Body {
 /* araç görselini fiziğe bağla */
 export function syncCar(m, b, dt) {
   m.root.position.set(b.x, 0, b.z); m.root.rotation.y = b.yaw;
-  m.tilt.rotation.z = damp(m.tilt.rotation.z, clamp(-b.ay * 0.0042, -0.075, 0.075), 9, dt);
-  m.tilt.rotation.x = damp(m.tilt.rotation.x, clamp(-b.ax * 0.0032, -0.055, 0.055), 9, dt);
+  m.tilt.rotation.z = damp(m.tilt.rotation.z, clamp(-b.ay * 0.0055, -0.095, 0.095), 9, dt);
+  const v = Math.min(1, b.speed / 34);
+  m.root.position.y = (Math.sin(b.x * 2.3 + b.z * 1.9) + Math.sin(b.x * 5.1 - b.z * 4.3) * 0.5) * 0.009 * v;
+  m.tilt.rotation.x = damp(m.tilt.rotation.x, clamp(-b.ax * 0.0048, -0.085, 0.085), 8, dt);
   const roll = b.forward * dt / 0.33;
   for (const w of m.wheels) { w.spin.rotation.x += roll; if (w.front) w.hub.rotation.y = b.drift ? clamp(-wrap(b.yaw - Math.atan2(b.vx, b.vz)), -0.7, 0.7) : -b.steer * 0.52 / (1 + Math.abs(b.forward) / 40); }
 }
@@ -198,8 +200,8 @@ export class ChaseCam {
     if (this.first) { this.yaw = target; this.s = raw; }
     this.yaw = wrap(this.yaw + wrap(target - this.yaw) * (1 - Math.exp(-5.5 * dt)));
     const brake = clamp(-b.ax / 30, 0, 1);
-    const cfg = [{ d: [5.6, 7.7], h: [2.25, 2.6] }, { d: [7.4, 10], h: [3.3, 3.9] }, null, null][this.mode];
-    let fov = 50 + 42 * Math.pow(s, 0.85) + (b.boost ? 9 : 0) - brake * 6;
+    const cfg = [{ d: [5.5, 6.8], h: [2.2, 1.95] }, { d: [7.4, 9.4], h: [3.3, 3.2] }, null, null][this.mode];
+    let fov = 50 + 47 * Math.pow(s, 0.8) + (b.boost ? 10 : 0) - brake * 7;
     const port = this.cam.aspect < 1 ? (1 - this.cam.aspect) * 22 : 0;
     this.fov = damp(this.fov, fov, b.boost ? 6 : 4, dt);
     const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
@@ -220,7 +222,7 @@ export class ChaseCam {
       px = b.x + f * 0.55; pz = b.z + g * 0.55; py = 1.42; lx = b.x + f * 12; lz = b.z + g * 12; ly = 1.0;
     }
     this.shake = Math.max(0, this.shake - dt * 2.2);
-    const q = this.mode === 3 ? this.shake * 0.5 : this.shake * 0.35 + (b.boost ? 0.035 : 0) + Math.max(0, s - 0.55) * 0.045;
+    const q = this.mode === 3 ? this.shake * 0.5 : this.shake * 0.35 + (b.boost ? 0.04 : 0) + Math.max(0, s - 0.35) * 0.055;
     px += (Math.sin(t * 47) + Math.sin(t * 31)) * q * 0.4; py += Math.sin(t * 53) * q * 0.5; pz += Math.cos(t * 41) * q * 0.4;
     if (this.first) { this.p.set(px, py, pz); this.first = false; }
     else if (this.mode === 3) { this.p.x = damp(this.p.x, px, 3, dt); this.p.y = damp(this.p.y, py, 3, dt); this.p.z = damp(this.p.z, pz, 3, dt); }

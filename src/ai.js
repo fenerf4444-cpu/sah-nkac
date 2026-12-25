@@ -94,8 +94,8 @@ export class Traffic {
 }
 
 /* park etmiş araçlar */
-export function parkedCars(n, around) {
-  const protos = [0x7d8a91, 0x8b2e2a, 0xe1ddd2, 0x27405e, 0x4d5c3c].map((color, i) => withLOD(makeCar({ kind: ['sedan', 'hatch', 'suv', 'classic', 'hatch'][i], color, plateText: `34 PK ${210 + i}` })));
+export function parkedCars(n, around, plate = '34') {
+  const protos = [0x7d8a91, 0x8b2e2a, 0xe1ddd2, 0x27405e, 0x4d5c3c].map((color, i) => withLOD(makeCar({ kind: ['sedan', 'hatch', 'suv', 'classic', 'hatch'][i], color, plateText: `${plate} PK ${210 + i}` })));
   let seed = 7; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const all = edges.filter(e => e.type === 'sokak' && e.len > 40), close = all.filter(e => around.some(p => Math.hypot(e.pts[0].x - p.x, e.pts[0].z - p.z) < 260)), list = close.length > 20 ? close : all;
   for (let i = 0; i < n; i++) {
@@ -204,7 +204,7 @@ export class Police {
         if ((toA || toB) && r.d < e.w) { const q = pointOn(e, r.s + (toB ? 16 : -16)); tx = q.x; tz = q.z; } else { tx = nx.x; tz = nx.z; }
       }
       const diff = wrap(Math.atan2(tx - b.x, tz - b.z) - b.yaw);
-      const base = 25 + this.level * 4.2;
+      const base = (25 + this.level * 4.2) * (this.ease || 1);
       const vmax = !this.level ? 12 : Math.abs(diff) > 0.9 ? 13 : Math.abs(diff) > 0.4 ? 24 : base + (d > 90 ? 8 : 0);
       const inp = { steer: clamp(-diff * 2.4, -1, 1), throttle: b.forward < vmax ? 1 : 0, brake: b.forward > vmax + 5 ? 1 : 0, hand: false, nitro: false };
       if (this.bust > 0.4 && d < 7) { inp.throttle = 0; inp.brake = 1; }
@@ -246,7 +246,7 @@ export class Police {
 
     if (!this.level) { this.bust = 0; this.evade = 0; return; }
     const close = nearest < 8.5 && p.speed < 4.5;
-    this.bust = clamp(this.bust + (close ? dt / 3 : -dt / 2), 0, 1);
+    this.bust = clamp(this.bust + (close ? dt / 3 * (this.bustK || 1) : -dt / 2), 0, 1);
     if (this.bust >= 1) { events.busted(); return; }
     const need = 6 + this.level * 2;
     this.evade = seen ? Math.max(0, this.evade - dt * 2) : this.evade + dt;

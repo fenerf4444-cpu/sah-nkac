@@ -199,3 +199,47 @@ a.btn{text-align:center;text-decoration:none;color:inherit}
 h3{margin:16px 0 8px;font-size:21px}
 .opts.wrap{flex-wrap:wrap}.opts.wrap button{flex:1 0 28%}
 input#banner{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #ffffff30;background:#ffffff10;color:#fff;font:600 16px Barlow}
+
+/* ---------- üst düzen: radyo en tepede, konuşmalar hemen altında, yön oku onun altında ---------- */
+.radio{top:0;width:min(264px,34vw);min-width:190px}
+.radio>button{padding:5px 11px;font-size:21px}
+.radio .now{padding:4px 0;font-size:13px}
+.radio .meta small{font-size:11px}
+.radioSheet{top:calc(46px + env(safe-area-inset-top))}
+.dialog{top:calc(45px + env(safe-area-inset-top));width:min(430px,calc(100vw - 480px));min-width:300px;padding:6px 12px;gap:9px;align-items:center;transform:translate(-50%,-10px)}
+.dialog.on{transform:translate(-50%,0)}
+.dialog em{width:30px;height:30px;font-size:16px}
+.dialog b{font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.dialog p{font-size:13.5px;line-height:1.28}
+#nav{top:calc(48px + env(safe-area-inset-top));flex-direction:row;gap:8px;align-items:center;max-width:44vw;padding:3px 12px}
+#nav svg{width:26px;height:26px;flex:none}
+#nav b{font-size:18px}
+.dialog.on~#nav{top:calc(112px + env(safe-area-inset-top))}
+#toast,.dialog.on~#toast{top:calc(160px + env(safe-area-inset-top))}
+@media (orientation:portrait){
+  .radio{width:min(330px,94vw)}
+  .dialog{width:94vw;min-width:0;top:calc(46px + env(safe-area-inset-top))}
+  .obj,#hud .right{top:calc(118px + env(safe-area-inset-top))}
+  #map{top:calc(216px + env(safe-area-inset-top))}
+  #place{top:calc(222px + env(safe-area-inset-top) + clamp(96px,24vmin,170px))}
+  #nav,.dialog.on~#nav{top:calc(218px + env(safe-area-inset-top));left:auto;right:8px;transform:none;max-width:52vw}
+  body.touch .dash{top:calc(270px + env(safe-area-inset-top))}
+  #toast,.dialog.on~#toast{top:38%}
+}
+@media (max-height:460px){.dialog{top:calc(44px + env(safe-area-inset-top));padding:4px 10px}.dialog p{font-size:12.5px}.dialog.on~#nav{top:calc(100px + env(safe-area-inset-top))}#toast,.dialog.on~#toast{top:calc(142px + env(safe-area-inset-top))}}
+
+/* otomatik gaz: gaz pedalı yerine büyük fren; diğerleri etrafında */
+body.auto .pGas{display:none}
+body.auto .pBrake{right:0;bottom:0;width:104px;height:104px;font-size:20px}
+body.auto .pHand{right:116px;bottom:8px;width:82px;height:82px;font-size:14px!important}
+body.auto .pNitro{right:12px;bottom:116px;width:78px;height:78px}
+body.auto .pRev{right:106px;bottom:104px}
+#touch button,#steerZone,.radio button,#btnPause,#btnCam,#btnHeli{touch-action:none}
+
+/* şehir seçimi */
+.cities{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 14px}
+.cities button{position:relative;text-align:left;padding:10px 12px;border-radius:15px;background:#ffffff0b;border:1px solid #ffffff17;overflow:hidden}
+.cities button.on{background:linear-gradient(130deg,var(--c1),var(--c2));border-color:#ffffff66;box-shadow:0 8px 22px #0007}
+.cities i{position:absolute;right:6px;top:-6px;font:italic 900 38px 'Barlow Condensed';opacity:.22}
+.cities b{display:block;font:800 20px 'Barlow Condensed'}
+.cities small{display:block;font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

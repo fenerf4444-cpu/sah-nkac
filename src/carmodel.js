@@ -27,7 +27,7 @@ function shared() {
   lit.push([SH.head, 0.25, 1.15]);
   return SH;
 }
-export const paintMat = color => new THREE.MeshPhysicalMaterial({ color, metalness: 0.55, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.25 });
+export const paintMat = color => new THREE.MeshPhysicalMaterial({ color, metalness: 0.62, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.55 });
 const plate = text => std({ map: canvasTex(256, 64, g => {
   g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#1746a2'; g.fillRect(0, 0, 28, 64);
   g.fillStyle = '#fff'; g.font = '700 16px system-ui'; g.fillText('TR', 4, 54);
@@ -121,7 +121,7 @@ function wheelGeo(modern) {
   const tire = new THREE.LatheGeometry([[.215, -.11], [.27, -.122], [.31, -.112], [.328, -.085], [.33, -.04], [.322, -.033], [.333, -.026], [.333, .026], [.322, .033], [.33, .04], [.328, .085], [.31, .112], [.27, .122], [.215, .11]].map(p => new THREE.Vector2(...p)), 32).rotateZ(Math.PI / 2);
   const rim = [new THREE.CylinderGeometry(.222, .222, .2, 24, 1, true).rotateZ(Math.PI / 2)];
   for (const s of [-1, 1]) {
-    rim.push(new THREE.TorusGeometry(.212, .018, 8, 32).rotateY(Math.PI / 2).translate(s * .1, 0, 0));
+    rim.push(new THREE.TorusGeometry(.212, .018, 10, 44).rotateY(Math.PI / 2).translate(s * .1, 0, 0));
     rim.push(new THREE.CylinderGeometry(modern ? .06 : .115, modern ? .06 : .12, .035, 20).rotateZ(Math.PI / 2).translate(s * .1, 0, 0));
     if (modern) for (let k = 0; k < 5; k++) for (const d of [-.17, .17]) rim.push(new THREE.BoxGeometry(.028, .16, .03).translate(s * .092, .13, 0).rotateX(k * Math.PI * .4 + d));
     else for (let k = 0; k < 10; k++) rim.push(new THREE.BoxGeometry(.028, .11, .04).translate(s * .086, .16, 0).rotateX(k * Math.PI / 5));
@@ -269,6 +269,18 @@ export function makeCar({ kind = 'sedan', color = 0x8e1f1f, police = false, taxi
   }
   const tail = std({ color: 0x9c0c0c, emissive: 0xff1508, emissiveIntensity: .35, roughness: .12, metalness: .3 });
   const fz = zf + .012, rz = zr - .012;
+  if (hero) { /* yakından görünen ayrıntılar: silecek, paspas, benzin kapağı, sinyal, reflektör, kaput derzi */
+    const wz0 = st.cab.at(-1)[0] - .06, red = std({ color: 0xb3121a, emissive: 0x3a0306, roughness: .2 });
+    for (const x of [-.34, .24]) if (!open) add(S.black, beam([x, .975, wz0 - .02], [x + .46, 1.075, wz0 - .15], .016));
+    for (const s of [-1, 1]) {
+      add(S.black, box(.04, .3, .24, s * (W(st.axle[1]) - .1), .3, st.axle[1] - .42));
+      add(S.amber, box(.014, .045, .11, s * (W(1.75) + .006), Y(1.75) - .2, 1.75));
+      add(S.black, box(.006, .008, zf - wz0 - .2, s * W(1.5) * .82, Y(1.55) + .034, (zf + wz0) / 2));
+      add(red, box(.16, .04, .012, s * .62, .4, rz - .006));
+    }
+    add(S.chrome, new THREE.CylinderGeometry(.065, .065, .016, 20).rotateZ(Math.PI / 2).translate(W(-1.75) + .004, .78, -1.75));
+    add(S.black, box(.008, .008, .95, 0, Y(1.55) + .05, 1.55));
+  }
   if (!modern) {
     for (const [z, d] of [[zf + .03, 1], [zr - .03, -1]]) {
       const who = d > 0 ? 'ontampon' : 'arkatampon';
