@@ -134,8 +134,6 @@ body.arrows #arrows{display:flex}body.arrows #steerZone{display:none}
 .pNitro{right:20px;bottom:134px;width:62px;height:62px;border-color:#4da3ff!important}
 @media (orientation:landscape){body.touch .dash{right:calc(218px + env(safe-area-inset-right));transform:none;bottom:18px}}
 @media (orientation:portrait){
-  .radio{top:auto;bottom:calc(222px + env(safe-area-inset-bottom));width:min(300px,86vw)}
-  .radioSheet{top:auto;bottom:calc(278px + env(safe-area-inset-bottom))}
   body.touch .dash{bottom:auto;top:calc(128px + env(safe-area-inset-top));right:8px;transform:none}
   .dialog{width:92vw;top:calc(246px + env(safe-area-inset-top))}
   #map{top:110px}
@@ -156,7 +154,7 @@ a.btn{text-align:center;text-decoration:none;color:inherit}
 
 /* açılış görseli */
 #loading{justify-content:flex-end;gap:10px;padding-bottom:calc(26px + env(safe-area-inset-bottom));background:#0b0d14;overflow:hidden;isolation:isolate}
-#loading .art{position:absolute;inset:0;z-index:-1;background:var(--art) center/cover}
+#loading .art{position:absolute;inset:0;z-index:-1;background-position:center;background-size:cover}
 #loading .art::before{content:'';position:absolute;inset:0;backdrop-filter:blur(22px) brightness(.5)}
 #loading .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 #loading .art::after{content:'';position:absolute;inset:0;background:linear-gradient(#0b0d1400 62%,#0b0d14f2 94%)}
@@ -167,3 +165,19 @@ a.btn{text-align:center;text-decoration:none;color:inherit}
 #loading .bar i{background:linear-gradient(90deg,#1877f2,#43d3ff);box-shadow:0 0 14px #43d3ff}
 #loading p{margin:0;font-size:13px}
 @media (orientation:landscape){#loading .art img{object-fit:contain;filter:drop-shadow(0 0 30px #000)}}
+
+/* radyo her zaman ekranın en üstünde */
+.radio{top:env(safe-area-inset-top);border-radius:0 0 18px 18px;border-top:0}
+.radioSheet{top:calc(54px + env(safe-area-inset-top))}
+@media (orientation:portrait){
+  .radio{width:min(340px,94vw)}
+  .obj,#hud .right{top:calc(60px + env(safe-area-inset-top))}
+  #map{top:calc(158px + env(safe-area-inset-top))}
+  #place{top:calc(164px + env(safe-area-inset-top) + clamp(96px,24vmin,170px))}
+  .dialog{top:calc(330px + env(safe-area-inset-top))}
+}
+
+/* açılış görseli: kırpmadan göster */
+#loading .art img{object-fit:contain;object-position:50% 34%}
+#loading .art::after{background:linear-gradient(#0b0d1400 66%,#0b0d14e6 92%)}
+@media (orientation:landscape){#loading .art img{object-position:50% 0;height:74%}}

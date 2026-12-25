@@ -26,7 +26,7 @@ const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } c
 
 /* ---------- durum ---------- */
 let people, skids, effects, mirror, slowmo = 0, combo = 0, comboT = 0, lastGear = 1, state = 'load', t = 0, acc = 0, tod = G.TOD.sunset, traffic, police, hero, rain, marker, runner;
-const player = new Body();
+const player = new Body({ canDrift: true });
 const cam = new ChaseCam(camera);
 let M = null; // görev
 let gps = [], gpsT = 0, sayQ = [], sayT = 0, heat = 0, driftPts = 0, copSay = 0, lastStars = -1;

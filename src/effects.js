@@ -48,7 +48,7 @@ export class Effects {
   car(b, inp, dt) {
     const f = Math.sin(b.yaw), g = Math.cos(b.yaw);
     const burn = inp.throttle && b.speed < 9 && b.speed > 0.5;
-    if ((b.slip > 4.5 && b.speed > 8) || burn) for (const s of [-0.75, 0.75]) if (Math.random() < dt * 30)
+    if ((b.slip > 4.5 && b.speed > 8) || burn) for (const s of [-0.75, 0.75]) if (Math.random() < dt * (b.drift ? 60 : 30))
       this.smoke.emit(b.x - f * 1.4 - g * s, 0.3, b.z - g * 1.4 + f * s, b.vx * 0.25 + (Math.random() - 0.5), 0.6 + Math.random(), b.vz * 0.25 + (Math.random() - 0.5), 0.9 + Math.random() * 0.5, 0.5, 2.6, burn ? 0.22 : 0.34);
     if (b.boost) this.exhaust(b, -0.48, 0.4, -2.3, true);
   }
