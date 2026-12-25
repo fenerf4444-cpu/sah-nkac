@@ -181,3 +181,21 @@ a.btn{text-align:center;text-decoration:none;color:inherit}
 #loading .art img{object-fit:contain;object-position:50% 34%}
 #loading .art::after{background:linear-gradient(#0b0d1400 66%,#0b0d14e6 92%)}
 @media (orientation:landscape){#loading .art img{object-position:50% 0;height:74%}}
+
+/* telsiz, açıklama ve bildirimler en üstte, radyonun hemen altında */
+#nav{position:absolute;left:50%;top:calc(56px + env(safe-area-inset-top));transform:translate(-50%,-8px);display:flex;flex-direction:column;align-items:center;min-width:104px;max-width:38vw;padding:4px 12px 6px;border-radius:16px;opacity:0;transition:opacity .25s,transform .25s;text-align:center}
+#nav.on{opacity:1;transform:translate(-50%,0)}
+#nav svg{fill:#ffd23f;stroke:#3a2a00;stroke-width:.8;transition:transform .18s linear;width:34px;height:34px}
+#nav b{font:900 19px 'Barlow Condensed';line-height:1.05;white-space:nowrap}
+#nav small{font-size:11px;color:#ffd9a0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dialog{top:calc(148px + env(safe-area-inset-top));z-index:3}
+#toast{top:calc(150px + env(safe-area-inset-top));font-size:26px;z-index:4}
+.dialog.on~#toast{top:calc(232px + env(safe-area-inset-top))}
+@media (orientation:portrait){.dialog{top:calc(150px + env(safe-area-inset-top));width:94vw}#map{top:calc(250px + env(safe-area-inset-top))}#place{top:calc(256px + env(safe-area-inset-top) + clamp(96px,24vmin,170px))}#toast{top:calc(244px + env(safe-area-inset-top))}.dialog.on~#toast{top:calc(244px + env(safe-area-inset-top))}}
+@media (max-height:460px){.dialog{top:calc(140px + env(safe-area-inset-top));padding:7px 12px}.dialog p{font-size:13px}#toast{top:calc(140px + env(safe-area-inset-top))}.dialog.on~#toast{top:calc(206px + env(safe-area-inset-top))}}
+.pRev{right:116px;bottom:164px;width:58px;height:58px;font-size:12px!important;border-color:#ffb23d!important}
+#btnRev{display:block}
+#btnHeli{font-size:20px}
+h3{margin:16px 0 8px;font-size:21px}
+.opts.wrap{flex-wrap:wrap}.opts.wrap button{flex:1 0 28%}
+input#banner{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #ffffff30;background:#ffffff10;color:#fff;font:600 16px Barlow}

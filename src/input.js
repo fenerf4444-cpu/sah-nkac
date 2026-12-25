@@ -1,7 +1,7 @@
 export const touchState = { gas: false, brake: false, left: false, right: false, hand: false, nitro: false, steer: 0 };
 const keys = {};
 export const actions = {};
-const ACT = { KeyC: 'camera', KeyP: 'pause', Escape: 'pause', KeyH: 'horn', KeyR: 'reset', KeyM: 'power', KeyZ: 'prev', KeyX: 'next', KeyT: 'skip', KeyG: 'map' };
+const ACT = { KeyC: 'camera', KeyP: 'pause', Escape: 'pause', KeyH: 'horn', KeyR: 'reset', KeyM: 'power', KeyZ: 'prev', KeyX: 'next', KeyT: 'skip', KeyG: 'map', KeyV: 'rev' };
 addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
@@ -50,7 +50,7 @@ export function read() {
     const x = p.axes[0]; if (Math.abs(x) > 0.1) out.steer = Math.sign(x) * ((Math.abs(x) - 0.1) / 0.9) ** 1.4;
     out.throttle = Math.max(out.throttle, p.buttons[7]?.value || 0); out.brake = Math.max(out.brake, p.buttons[6]?.value || 0);
     out.hand ||= p.buttons[0]?.pressed; out.nitro ||= p.buttons[1]?.pressed;
-    for (const [i, a] of [[3, 'camera'], [9, 'pause'], [4, 'prev'], [5, 'next'], [2, 'horn']]) if (p.buttons[i]?.pressed && !padPrev[i]) actions[a]?.();
+    for (const [i, a] of [[3, 'camera'], [8, 'rev'], [9, 'pause'], [4, 'prev'], [5, 'next'], [2, 'horn']]) if (p.buttons[i]?.pressed && !padPrev[i]) actions[a]?.();
     padPrev = p.buttons.map(b => b.pressed);
   }
   return out;

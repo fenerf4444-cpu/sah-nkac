@@ -1,7 +1,14 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TEX, canvasTex, rng, scene } from './gfx.js';
-import { nodes, edges, pointOn, MAP, size, nearestRoad } from './roads.js';
+import { nodes, edges, pointOn, MAP, size, nearestRoad, edgesNear } from './roads.js';
+
+/* nokta herhangi bir yolun asfaltında mı? direk, ağaç, bank yola konmaz */
+const onRoad = (x, z, pad = 0.35) => edgesNear(x, z, 30).some(e => e.pts.some((q, k) => {
+  if (!k) return false;
+  const p = e.pts[k - 1], vx = q.x - p.x, vz = q.z - p.z, t = Math.max(0, Math.min(1, ((x - p.x) * vx + (z - p.z) * vz) / (vx * vx + vz * vz || 1)));
+  return Math.hypot(x - p.x - vx * t, z - p.z - vz * t) < e.w / 2 + pad;
+}));
 
 export const boxes = [];
 const CELL = 40, grid = new Map(), polys = new Map();
@@ -396,6 +403,7 @@ export function buildWorld() {
   /* --- park, ağaç, direk --- */
   const trunks = [], crowns = [], palms = [], fronds = [], lamps = [], heads = [], glows = [], pools = [];
   const tree = (x, z, s) => {
+    if (onRoad(x, z)) return;
     trunks.push({ x, z, s }); addPost(x, z, 0.35);
     for (let i = 0; i < 4; i++) crowns.push({ x: x + (R() - 0.5) * 1.6 * s, y: (3.1 + R() * 1.6) * s, z: z + (R() - 0.5) * 1.6 * s, a: R() * 7, s: s * (0.8 + R() * 0.4) });
   };
@@ -416,7 +424,7 @@ export function buildWorld() {
     for (const side of [-1, 1]) for (let s = 12, k = side > 0 ? 0 : 1; s < e.len - 8; s += 21, k++) {
       const p = pointOn(e, s), off = side * (e.w / 2 + 0.55), x = p.x - p.dz * off, z = p.z + p.dx * off;
       if (k % 2 === 0) {
-        if (solidAt(x, z, 0.6)) continue;
+        if (solidAt(x, z, 0.6) || onRoad(x, z, 0.1)) continue;
         const a = Math.atan2(p.dz * side, -p.dx * side);
         lamps.push({ x, z, a }); addPost(x, z, 0.2);
         const hx = x + Math.sin(a) * 1.7, hz = z + Math.cos(a) * 1.7;
@@ -442,9 +450,9 @@ export function buildWorld() {
     if (e.walk < 1.2) continue;
     for (const side of [-1, 1]) {
       const spot = (s, inset) => { const p = pointOn(e, s), o = side * (e.w / 2 + inset); return { x: p.x - p.dz * o, z: p.z + p.dx * o, a: Math.atan2(p.dz * side, -p.dx * side) }; };
-      if (e.type === 'ana') for (let s = 15; s < e.len - 15; s += 3.4) bollards.push({ ...spot(s, 0.35), y: 0.14 });
-      for (let s = 24; s < e.len - 20; s += 41) { const q = spot(s + R() * 6, Math.max(0.5, e.walk - 0.5)); if (!solidAt(q.x, q.z, 0.4)) { (R() < 0.5 ? bins2 : benches).push({ ...q, y: 0.14 }); addPost(q.x, q.z, 0.4); } }
-      if (side > 0 && e.walk >= 2.2 && e.i % 5 === 0 && e.len > 60) { const q = spot(e.len / 2 + 8, e.walk - 1.1); if (!solidAt(q.x, q.z, 1)) { stops.push({ ...q, y: 0.14 }); addBox(q.x, q.z, 1.7, 0.5, q.a, { low: true }); } }
+      if (e.type === 'ana') for (let s = 15; s < e.len - 15; s += 3.4) { const q = spot(s, 0.35); if (!onRoad(q.x, q.z, 0.1)) bollards.push({ ...q, y: 0.14 }); }
+      for (let s = 24; s < e.len - 20; s += 41) { const q = spot(s + R() * 6, Math.max(0.5, e.walk - 0.5)); if (!solidAt(q.x, q.z, 0.4) && !onRoad(q.x, q.z, 0.1)) { (R() < 0.5 ? bins2 : benches).push({ ...q, y: 0.14 }); addPost(q.x, q.z, 0.4); } }
+      if (side > 0 && e.walk >= 2.2 && e.i % 5 === 0 && e.len > 60) { const q = spot(e.len / 2 + 8, e.walk - 1.1); if (!solidAt(q.x, q.z, 1) && !onRoad(q.x, q.z, 0.3)) { stops.push({ ...q, y: 0.14 }); addBox(q.x, q.z, 1.7, 0.5, q.a, { low: true }); } }
     }
   }
   instanced(group, mergeGeometries([new THREE.CylinderGeometry(0.07, 0.08, 0.8, 8).translate(0, 0.4, 0), new THREE.SphereGeometry(0.09, 8, 6).translate(0, 0.82, 0)]), std2(0x23262b, { metalness: 0.6 }), bollards, false);
@@ -471,7 +479,7 @@ export function buildWorld() {
       const fromA = e.a === i, p = pointOn(e, fromA ? radius[i] + 1.5 : e.len - radius[i] - 1.5);
       const dx = fromA ? -p.dx : p.dx, dz = fromA ? -p.dz : p.dz, off = e.w / 2 + 0.7;
       const x = p.x - dz * off, z = p.z + dx * off, a = Math.atan2(-dx, -dz), ew = Math.abs(dx) > Math.abs(dz) ? 2 : 0;
-      if (solidAt(x, z)) continue;
+      if (solidAt(x, z) || onRoad(x, z, 0.1)) continue;
       poles.push({ x, z }); cases.push({ x, y: 3.5, z, a }); addPost(x, z, 0.18);
       lights[ew].push({ x: x + Math.sin(a) * 0.17, y: 3.78, z: z + Math.cos(a) * 0.17, a }); lights[ew + 1].push({ x: x + Math.sin(a) * 0.17, y: 3.22, z: z + Math.cos(a) * 0.17, a });
     }
@@ -589,7 +597,7 @@ export function buildWorld() {
   const boardGeo = new THREE.PlaneGeometry(4.6, 0.95);
   for (const [name, e] of signs) {
     const p = pointOn(e, e.len * 0.3), off = e.w / 2 + 1, x = p.x - p.dz * off, z = p.z + p.dx * off;
-    if (solidAt(x, z, 0.5)) continue;
+    if (solidAt(x, z, 0.5) || onRoad(x, z, 0.1)) continue;
     const t = canvasTex(512, 112, g => { g.fillStyle = '#123f8f'; g.fillRect(0, 0, 512, 112); g.strokeStyle = '#fff'; g.lineWidth = 6; g.strokeRect(7, 7, 498, 98); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '700 50px system-ui'; g.fillText(name, 256, 74, 470); });
     const m = new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, roughness: 0.6, side: THREE.DoubleSide }); lit.push([m, 0.06, 0.55]);
     const yaw = Math.atan2(-p.dx, -p.dz);

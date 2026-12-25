@@ -34,7 +34,8 @@ export class Effects {
     const t = soft();
     this.smoke = new Puffs(90, 0xd8d8d8, false, t);
     this.spark = new Puffs(70, 0xffb545, true, t);
-    this.flame = new Puffs(40, 0xff7a1c, true, t);
+    this.soot = new Puffs(70, 0x1b1a19, false, t);
+    this.flame = new Puffs(150, 0xff7a1c, true, t);
     this.core = new Puffs(30, 0x7fb4ff, true, t);
   }
   sparks(x, z, k) {
@@ -52,8 +53,8 @@ export class Effects {
       this.smoke.emit(b.x - f * 1.4 - g * s, 0.3, b.z - g * 1.4 + f * s, b.vx * 0.25 + (Math.random() - 0.5), 0.6 + Math.random(), b.vz * 0.25 + (Math.random() - 0.5), 0.9 + Math.random() * 0.5, 0.5, 2.6, burn ? 0.22 : 0.34);
     if (b.boost) this.exhaust(b, -0.48, 0.4, -2.3, true);
   }
-  update(dt) { for (const p of [this.smoke, this.spark, this.flame, this.core]) p.update(dt); }
-  clear() { for (const p of [this.smoke, this.spark, this.flame, this.core]) p.clear(); }
+  update(dt) { for (const p of [this.smoke, this.spark, this.soot, this.flame, this.core]) p.update(dt); }
+  clear() { for (const p of [this.smoke, this.spark, this.soot, this.flame, this.core]) p.clear(); }
 }
 
 /* kahraman arabanın boyası ve camı çevreyi gerçek zamanlı yansıtır */
@@ -64,8 +65,10 @@ export class Reflection {
     this.hero = hero; this.face = 0; this.mats = [];
     hero.body.traverse(o => { if (o.isMesh && o.material.metalness > 0.4 && !this.mats.includes(o.material)) this.mats.push(o.material); });
     /* kahramana özel kopyalar: diğer araçlar etkilenmesin */
-    hero.body.traverse(o => { if (!o.isMesh || !this.mats.includes(o.material) || o.material === hero.paint) return; o.material = (this.clones ||= new Map()).get(o.material) || this.clones.set(o.material, o.material.clone()).get(o.material); });
-    this.mats = [hero.paint, ...(this.clones?.values() || [])];
+    hero.body.traverse(o => { if (!o.isMesh || !this.mats.includes(o.material) || o.material === hero.paint || o.material.userData.own) return; o.material = (this.clones ||= new Map()).get(o.material) || this.clones.set(o.material, o.material.clone()).get(o.material); });
+    const own = new Set([hero.paint, ...(this.clones?.values() || [])]);
+    hero.body.traverse(o => { if (o.isMesh && o.material.userData.own) own.add(o.material); });
+    this.mats = [...own];
     this.on = false;
   }
   enable(on) { this.on = on; for (const m of this.mats) { m.envMap = on ? this.rt.texture : null; m.needsUpdate = true; } this.warm = 0; }

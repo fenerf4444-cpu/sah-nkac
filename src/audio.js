@@ -10,12 +10,25 @@ export function unlock() {
   noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
   const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
 
+  /* motor: dört silindirin ateşleme vuruşları + bozulma + egzoz borusu rezonansı + hırıltı */
   eng = { g: gain(0, sfxBus), f: ac.createBiquadFilter(), o: [] };
-  eng.f.type = 'lowpass'; eng.f.Q.value = 3; eng.f.connect(eng.g);
-  const shaper = ac.createWaveShaper(); shaper.curve = curve(8); shaper.connect(eng.f);
-  for (const [type, mul, vol] of [['sawtooth', 1, 0.3], ['square', 0.5, 0.26], ['sawtooth', 1.505, 0.12], ['triangle', 2.01, 0.1]]) {
-    const o = ac.createOscillator(); o.type = type; const g = gain(vol, shaper); o.connect(g); o.start(); eng.o.push({ o, mul });
+  eng.f.type = 'lowpass'; eng.f.Q.value = 2;
+  const peak = (freq, q, db) => { const f = ac.createBiquadFilter(); f.type = 'peaking'; f.frequency.value = freq; f.Q.value = q; f.gain.value = db; return f; };
+  eng.body = peak(105, 2.5, 11); eng.pipe = peak(245, 3, 8);
+  eng.f.connect(eng.body); eng.body.connect(eng.pipe); eng.pipe.connect(eng.g);
+  const shaper = ac.createWaveShaper(); shaper.curve = curve(7); shaper.connect(eng.f);
+  const pulse = ac.createPeriodicWave(new Float32Array([0, 1, .72, .55, .5, .34, .22, .2, .14, .1, .08]), new Float32Array(11));
+  for (const [mul, vol] of [[1, 0.34], [0.5, 0.26], [0.25, 0.1], [2.006, 0.09]]) {
+    const o = ac.createOscillator(); o.setPeriodicWave(pulse); const g = gain(vol, shaper); o.connect(g); o.start(); eng.o.push({ o, mul });
   }
+  /* hırıltı ve rölantide "lop lop" */
+  const rumble = ac.createBufferSource(); rumble.buffer = noiseBuf; rumble.loop = true;
+  const rf = ac.createBiquadFilter(); rf.type = 'lowpass'; rf.frequency.value = 320; eng.rumble = gain(0, shaper); rumble.connect(rf); rf.connect(eng.rumble); rumble.start();
+  eng.lope = ac.createOscillator(); eng.lope.type = 'sawtooth'; eng.lopeG = ac.createGain(); eng.lopeG.gain.value = 0; eng.lope.connect(eng.lopeG); eng.lopeG.connect(eng.g.gain); eng.lope.start();
+  /* turbo ıslığı */
+  turbo = { g: gain(0, sfxBus), o: ac.createOscillator() }; turbo.o.type = 'sine'; turbo.o.connect(turbo.g); turbo.o.start();
+  const hiss = ac.createBufferSource(); hiss.buffer = noiseBuf; hiss.loop = true;
+  turbo.f = ac.createBiquadFilter(); turbo.f.type = 'bandpass'; turbo.f.Q.value = 9; turbo.hg = gain(0, sfxBus); hiss.connect(turbo.f); turbo.f.connect(turbo.hg); hiss.start();
   const loop = (type, freq, q) => { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; const g = gain(0, sfxBus); s.connect(f); f.connect(g); s.start(); return { g, f }; };
   sqk = loop('bandpass', 1350, 7); wind = loop('lowpass', 500, 0.5); heli = loop('lowpass', 140, 1);
   const lfo = ac.createOscillator(); lfo.type = 'sawtooth'; lfo.frequency.value = 17; const la = ac.createGain(); la.gain.value = 0; lfo.connect(la); la.connect(heli.g.gain); lfo.start(); heli.am = la;
@@ -28,19 +41,62 @@ function curve(k) { const c = new Float32Array(1024); for (let i = 0; i < 1024; 
 const set = (p, v, t = 0.04) => p.setTargetAtTime(v, ac.currentTime, t);
 
 export function setVolumes() { if (!ac) return; set(sfxBus.gain, settings.sfx); radio.volume(); }
+/* egzoz ve turbo ayarı (garajdaki ses stüdyosu) */
+export const EXHAUSTS = [
+  { name: 'Stok', loud: 0.75, bass: 6, pipe: 3, grit: 0.15, pops: 0, flame: 0.6 },
+  { name: 'Sportif', loud: 1, bass: 10, pipe: 7, grit: 0.35, pops: 0.35, flame: 0.9 },
+  { name: 'Abartı', loud: 1.25, bass: 15, pipe: 10, grit: 0.6, pops: 0.6, flame: 1.2 },
+  { name: 'Patlak popcorn', loud: 1.35, bass: 14, pipe: 13, grit: 0.9, pops: 1, flame: 1.7 },
+];
+export const tune = { exhaust: 2, turbo: 0.6, stutu: 0.7, pops: 0.7 };
+let turbo, spool = 0, prevThr = 0, popN = 0, popT = 0, revT = 0, lastT = 0;
+export function rev() { revT = 0.42; }
+function pop(k) {
+  const t = ac.currentTime;
+  noise(t, 0.05 + Math.random() * 0.05, 0.5 * k, 'lowpass', 1800 + Math.random() * 2200, sfxBus);
+  tone(130 + Math.random() * 60, t, 0.07, 0.35 * k, 'square', sfxBus, 48);
+  if (Math.random() < 0.4) noise(t + 0.03, 0.03, 0.3 * k, 'highpass', 2500, sfxBus);
+}
+export function shift() { if (!ac) return; const t = ac.currentTime; noise(t, 0.07, 0.16, 'lowpass', 700, sfxBus); tone(120, t, 0.08, 0.14, 'square', sfxBus, 60); if (spool > 0.25) flutter(spool * 0.8); if (EXHAUSTS[tune.exhaust].pops) pop(0.7); }
+function flutter(k) { /* blow-off: stu-tu-tu-tu */
+  if (!tune.stutu) return;
+  let t = ac.currentTime + 0.02, gap = 0.048;
+  for (let i = 0; i < 4 + Math.round(k * 7); i++) { const v = tune.stutu * k * 0.55 * (1 - i / 13); noise(t, 0.035, v, 'bandpass', 1500 - i * 75, sfxBus, 4); tone(420 - i * 20, t, 0.028, v * 0.28, 'triangle', sfxBus, 180); t += gap; gap *= 1.09; }
+}
+/* döner: bu karede egzozdan patlama sayısı */
 export function engine(rpm, throttle, speed, slip, boost, copDist, heliOn, t) {
-  if (!ac) return;
-  const f = 34 + rpm * 128 + (boost ? 14 : 0);
-  for (const { o, mul } of eng.o) set(o.frequency, f * mul, 0.025);
-  set(eng.f.frequency, 260 + rpm * 1500 + throttle * 900);
-  set(eng.g.gain, 0.07 + throttle * 0.11 + rpm * 0.05);
+  if (!ac) return 0;
+  const dt = Math.min(0.1, Math.max(0, t - lastT)); lastT = t;
+  const E = EXHAUSTS[tune.exhaust];
+  let thr = throttle;
+  if (revT > 0) { revT -= dt; rpm = Math.max(rpm, 0.45 + Math.sin(Math.min(1, (0.42 - revT) / 0.3) * Math.PI) * 0.55); thr = 1; }
+  const f = 27 + rpm * 165 + (boost ? 14 : 0);
+  for (const { o, mul } of eng.o) set(o.frequency, f * mul, 0.022);
+  set(eng.f.frequency, 320 + rpm * 2100 + thr * 1100);
+  set(eng.body.gain, E.bass); set(eng.pipe.gain, E.pipe); set(eng.pipe.frequency, 180 + rpm * 190);
+  set(eng.g.gain, (0.055 + thr * 0.1 + rpm * 0.05) * E.loud);
+  set(eng.rumble.gain, E.grit * (0.25 + thr * 0.3));
+  set(eng.lope.frequency, 7 + rpm * 16); set(eng.lopeG.gain, E.grit * 0.075 * Math.max(0, 1 - rpm * 1.7));
+  /* turbo: gazda dolar, gaz kesince boşaltır */
+  spool += ((thr > 0 && rpm > 0.3 ? rpm * (boost ? 1.2 : 1) : 0) - spool) * Math.min(1, dt * (thr ? 2.2 : 3.5));
+  set(turbo.o.frequency, 1400 + spool * 5200, 0.08); set(turbo.g.gain, tune.turbo * spool ** 2 * 0.045, 0.06);
+  set(turbo.f.frequency, 2200 + spool * 4800, 0.08); set(turbo.hg.gain, tune.turbo * spool ** 2 * 0.16, 0.06);
+  if (prevThr > 0.5 && thr < 0.2) {
+    if (spool > 0.35) flutter(spool);
+    if (rpm > 0.45 && E.pops && tune.pops) { popN = Math.round(E.pops * tune.pops * (3 + Math.random() * 7)); popT = 0.08; }
+  }
+  if (thr > 0.5) popN = 0;
+  prevThr = thr;
+  let pops = 0;
+  if (popN > 0 && (popT -= dt) <= 0) { popN--; popT = 0.04 + Math.random() * 0.13; pop(0.55 + Math.random() * 0.45); pops = 1; }
   set(sqk.g.gain, Math.min(0.2, Math.max(0, slip - 3) * 0.022)); set(sqk.f.frequency, 1100 + slip * 25);
   set(wind.g.gain, Math.min(0.32, (speed / 60) ** 2 * 0.32) + (boost ? 0.15 : 0)); set(wind.f.frequency, 350 + speed * 16 + (boost ? 900 : 0));
   set(siren.g.gain, copDist < 200 ? 0.075 * (1 - copDist / 200) ** 1.5 : 0, 0.1);
   siren.o.frequency.setTargetAtTime(Math.sin(t * 3.6) > 0 ? 960 : 720, ac.currentTime, 0.07);
   set(heli.g.gain, heliOn ? 0.18 : 0); set(heli.am.gain, heliOn ? 0.16 : 0);
+  return pops;
 }
-export function quiet() { if (!ac) return; for (const g of [eng.g, sqk.g, wind.g, siren.g, heli.g]) set(g.gain, 0, 0.1); set(heli.am.gain, 0); }
+export function quiet() { if (!ac) return; spool = 0; prevThr = 0; popN = 0; revT = 0; for (const g of [eng.g, sqk.g, wind.g, siren.g, heli.g, turbo.g, turbo.hg, eng.lopeG]) set(g.gain, 0, 0.1); set(heli.am.gain, 0); }
 
 function tone(f, t, dur, vol, type = 'square', to = sfxBus, f2) {
   const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
@@ -62,9 +118,10 @@ export function sfx(name, k = 1) {
   else if (name === 'ui') tone(720, t, 0.06, 0.07, 'triangle', sfxBus, 1000);
   else if (name === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.12, 0.4, 0.14, 'triangle', sfxBus));
   else if (name === 'lose') [392, 330, 262, 196].forEach((f, i) => tone(f, t + i * 0.18, 0.4, 0.14, 'sawtooth', sfxBus));
+  else if (name === 'fire') noise(t, 1.6, 0.4, 'lowpass', 700, sfxBus);
+  else if (name === 'break') { noise(t, 0.3, 0.5, 'highpass', 3000, sfxBus); tone(2400, t, 0.12, 0.08, 'triangle', sfxBus, 900); }
   else if (name === 'radio') { noise(t, 0.09, 0.2, 'bandpass', 2400, sfxBus, 3); tone(1700, t + 0.09, 0.05, 0.08, 'square', sfxBus); }
   else if (name === 'tune') { noise(t, 0.35, 0.22, 'bandpass', 1500, sfxBus, 0.8); tone(1200, t, 0.3, 0.04, 'sine', sfxBus, 320); }
-  else if (name === 'shift') { noise(t, 0.07, 0.16, 'lowpass', 700, sfxBus); tone(120, t, 0.08, 0.14, 'square', sfxBus, 60); }
   else if (name === 'nitro') noise(t, 0.6, 0.3, 'highpass', 1800, sfxBus);
 }
 

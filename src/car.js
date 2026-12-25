@@ -10,7 +10,7 @@ const GEARS = [0, 12, 22, 33, 44, 56, 75];
 export class Body {
   constructor(o = {}) {
     Object.assign(this, { x: 0, z: 0, yaw: 0, vx: 0, vz: 0, w: 0, steer: 0, gear: 1, rpm: 0.15, nitro: 1, boost: false, slip: 0, ax: 0, ay: 0, hp: 100, shiftT: 0 }, o);
-    this.spec = { top: 52, acc: 13.5, grip: 14.5, brake: 30, ...(o.spec || {}) };
+    this.spec = { top: 52, acc: 13.5, grip: 16.5, brake: 32, ...(o.spec || {}) };
   }
   get speed() { return Math.hypot(this.vx, this.vz); }
   get forward() { return this.vx * Math.sin(this.yaw) + this.vz * Math.cos(this.yaw); }
@@ -164,8 +164,12 @@ export class Body {
     this.x += nx * pen; this.z += nz * pen;
     const vn = this.vx * nx + this.vz * nz;
     if (vn >= 0) return 0;
+    if (-vn > (this.hitV || 0)) { /* darbe noktası, araç koordinatında */
+      const f = Math.sin(this.yaw), g = Math.cos(this.yaw), dx = f * off - nx * 0.9, dz = g * off - nz * 0.9;
+      this.hitV = -vn; this.hitAt = { x: -dx * g + dz * f, z: dx * f + dz * g };
+    }
     this.vx -= nx * vn * 1.25; this.vz -= nz * vn * 1.25;
-    const scrape = 1 - Math.min(0.35, -vn * 0.015);
+    const scrape = 1 - Math.min(0.22, -vn * 0.01);
     this.vx *= scrape; this.vz *= scrape;
     this.w += clamp((Math.sin(this.yaw) * nz - Math.cos(this.yaw) * nx) * off * vn * 0.04, -1.2, 1.2);
     return -vn;
@@ -194,13 +198,17 @@ export class ChaseCam {
     if (this.first) { this.yaw = target; this.s = raw; }
     this.yaw = wrap(this.yaw + wrap(target - this.yaw) * (1 - Math.exp(-5.5 * dt)));
     const brake = clamp(-b.ax / 30, 0, 1);
-    const cfg = [{ d: [5.6, 7.7], h: [2.25, 2.6] }, { d: [7.4, 10], h: [3.3, 3.9] }, null][this.mode];
+    const cfg = [{ d: [5.6, 7.7], h: [2.25, 2.6] }, { d: [7.4, 10], h: [3.3, 3.9] }, null, null][this.mode];
     let fov = 50 + 42 * Math.pow(s, 0.85) + (b.boost ? 9 : 0) - brake * 6;
     const port = this.cam.aspect < 1 ? (1 - this.cam.aspect) * 22 : 0;
     this.fov = damp(this.fov, fov, b.boost ? 6 : 4, dt);
     const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
     let px, py, pz, lx, ly, lz;
-    if (cfg) {
+    if (this.mode === 3) { /* helikopter çekimi: çatıların üstünden, yavaşça süzülerek */
+      const a = this.yaw + Math.sin(t * 0.13) * 0.75, d = 30 + s * 16;
+      px = b.x - Math.sin(a) * d; pz = b.z - Math.cos(a) * d; py = 52 + s * 14 + Math.sin(t * 0.7) * 1.2;
+      lx = b.x + b.vx * 0.35; lz = b.z + b.vz * 0.35; ly = 0; fov = 46 + 14 * s; this.fov = damp(this.fov, fov, 8, dt);
+    } else if (cfg) {
       let d = cfg.d[0] + (cfg.d[1] - cfg.d[0]) * s - brake * 0.9 + (this.cam.aspect < 1 ? 1.2 : 0);
       const h = cfg.h[0] + (cfg.h[1] - cfg.h[0]) * s;
       for (let k = d; k > 2; k -= 0.6) if (solidAt(b.x - fx * k, b.z - fz * k, 0.3)) d = k - 0.6;
@@ -212,17 +220,18 @@ export class ChaseCam {
       px = b.x + f * 0.55; pz = b.z + g * 0.55; py = 1.42; lx = b.x + f * 12; lz = b.z + g * 12; ly = 1.0;
     }
     this.shake = Math.max(0, this.shake - dt * 2.2);
-    const q = this.shake * 0.35 + (b.boost ? 0.035 : 0) + Math.max(0, s - 0.55) * 0.045;
+    const q = this.mode === 3 ? this.shake * 0.5 : this.shake * 0.35 + (b.boost ? 0.035 : 0) + Math.max(0, s - 0.55) * 0.045;
     px += (Math.sin(t * 47) + Math.sin(t * 31)) * q * 0.4; py += Math.sin(t * 53) * q * 0.5; pz += Math.cos(t * 41) * q * 0.4;
     if (this.first) { this.p.set(px, py, pz); this.first = false; }
+    else if (this.mode === 3) { this.p.x = damp(this.p.x, px, 3, dt); this.p.y = damp(this.p.y, py, 3, dt); this.p.z = damp(this.p.z, pz, 3, dt); }
     else if (cfg) { this.p.x = damp(this.p.x, px, 16, dt); this.p.z = damp(this.p.z, pz, 16, dt); this.p.y = damp(this.p.y, py, 8, dt); }
     else this.p.set(px, py, pz);
     /* hızda gerilik tabanlı gecikmeyi sınırla */
     const off = Math.hypot(this.p.x - px, this.p.z - pz);
-    if (off > 1.1) { this.p.x = px + (this.p.x - px) * 1.1 / off; this.p.z = pz + (this.p.z - pz) * 1.1 / off; }
+    if (off > 1.1 && this.mode !== 3) { this.p.x = px + (this.p.x - px) * 1.1 / off; this.p.z = pz + (this.p.z - pz) * 1.1 / off; }
     this.cam.position.copy(this.p);
     this.cam.lookAt(lx, ly, lz);
-    this.cam.rotateZ(clamp(b.ay * 0.0016, -0.05, 0.05));
+    if (this.mode !== 3) this.cam.rotateZ(clamp(b.ay * 0.0016, -0.05, 0.05));
     this.cam.fov = this.fov + port; this.cam.updateProjectionMatrix();
   }
 }

@@ -157,16 +157,96 @@ function policeMats() {
   };
 }
 
+/* ---------- modifiye parçaları (oyuncunun Şahin'i) ---------- */
+function styleRim(spin, kind, S) {
+  const [tire, rim, disc] = spin.children;
+  const chrome = S.chrome, black = std({ color: 0x0b0c0f, metalness: .8, roughness: .3 }), red = std({ color: 0xd11226, metalness: .6, roughness: .3 });
+  const gold = std({ color: 0xd9a834, metalness: 1, roughness: .22 });
+  rim.visible = false; disc.material = kind === 4 ? red : disc.material;
+  const add = (g, m) => { const x = new THREE.Mesh(g, m); x.castShadow = true; spin.add(x); };
+  for (const s of [-1, 1]) {
+    const face = s * .1, lip = kind === 3 ? .258 : .24;
+    add(new THREE.TorusGeometry(lip, kind === 3 ? .034 : .02, 10, 36).rotateY(Math.PI / 2).translate(s * (kind === 3 ? .13 : .11), 0, 0), chrome);
+    add(new THREE.CylinderGeometry(.065, .08, .06, 14).rotateZ(Math.PI / 2).translate(face, 0, 0), kind === 4 ? red : chrome);
+    const m = kind === 2 ? gold : kind === 4 ? black : chrome;
+    if (kind === 1) for (let k = 0; k < 28; k++) add(new THREE.BoxGeometry(.012, .2, .012).translate(face - s * .012, .13, k % 2 ? .022 : -.022).rotateX(k * Math.PI / 14), m);
+    else if (kind === 3) for (let k = 0; k < 4; k++) add(new THREE.BoxGeometry(.03, .2, .075).translate(s * .05, .13, 0).rotateX(k * Math.PI / 2), m);
+    else for (let k = 0; k < 5; k++) for (const d of [-.16, .16]) add(new THREE.BoxGeometry(.035, .18, .032).translate(face - s * .008, .14, 0).rotateX(k * Math.PI * .4 + d), m);
+  }
+}
+function addMods({ M, S, paint, two, add, st, W, Y, zf, zr }) {
+  const trim = M.chrome ? S.chrome : S.black;
+  if (M.fender) for (const wz of st.axle) for (const s of [-1, 1]) { /* geniş çamurluk */
+    const arch = new THREE.TorusGeometry(.47, .075, 8, 28, Math.PI).rotateY(Math.PI / 2).scale(1.5, 1, 1).translate(s * (W(wz) + .03), WR - .01, wz);
+    add(M.fender === 2 ? S.black : paint, arch);
+    if (M.chrome) add(S.chrome, new THREE.TorusGeometry(.545, .012, 6, 28, Math.PI).rotateY(Math.PI / 2).translate(s * (W(wz) + .08), WR - .01, wz));
+  }
+  if (M.wing === 1) add(two || paint, rbox(1.46, .07, .22, .03, 0, Y(zr + .12) + .07, zr + .12));
+  if (M.wing === 2) { /* GT kanat */
+    const y = Y(zr + .3) + .34;
+    add(two || S.black, rbox(1.72, .045, .34, .02, 0, y, zr + .22));
+    for (const s of [-1, 1]) add(trim, box(.05, .34, .1, s * .5, y - .17, zr + .28), box(.035, .18, .4, s * .87, y + .02, zr + .22));
+  }
+  if (M.lip) { /* karlık, marşpiyel, kırmızı sis */
+    add(S.black, rbox(1.76, .035, .26, .015, 0, .27, zf + .02), rbox(1.76, .035, .3, .015, 0, .27, zr + .06));
+    for (const s of [-1, 1]) add(S.black, rbox(.1, .11, 1.9, .03, s * (W(0) + .02), st.sill - .02, 0));
+    add(S.chrome, box(1.8, .012, .012, 0, .29, zf + .19));
+    const red = std({ color: 0xff1a22, emissive: 0xff0a14, emissiveIntensity: 1.6 });
+    for (const s of [-1, 1]) add(red, rbox(.2, .07, .04, .015, s * .55, .37, zf + .02));
+    for (const s of [-1, 1]) add(std({ color: 0xd9a834, metalness: 1, roughness: .25 }), beam([s * .32, .48, zf + .1], [s * .62, .28, zf + .18], .016));
+  }
+  const pipe = (r, len, x, y) => { add(S.chrome, new THREE.CylinderGeometry(r, r * .82, len, 20, 1, true).rotateX(Math.PI / 2).translate(x, y, zr - len * .3)); add(S.black, new THREE.CircleGeometry(r * .9, 18).rotateY(Math.PI).translate(x, y, zr - len * .5)); };
+  if (M.exhaust === 1) for (const x of [-.6, -.44]) pipe(.062, .34, x, .34);
+  if (M.exhaust === 2) { pipe(.13, .5, -.52, .36); pipe(.13, .5, .52, .36); }
+  if (M.chrome) { /* boydan boya krom */
+    for (const s of [-1, 1]) add(S.chrome, box(.022, .07, 3.9, s * (W(0) + .006), st.sill + .09, -.02), box(.02, .025, 3.9, s * (W(0) + .004), Y(0) - .03, -.02));
+    add(S.chrome, box(1.5, .025, .03, 0, Y(zr + .05) - .02, zr - .02), rbox(.9, .24, .03, .02, 0, .65, zf + .002));
+  }
+  if (M.neon) {
+    const c = [0, 0x1f7bff, 0xa23bff, 0xff2038, 0x22ff88][M.neon];
+    add(new THREE.MeshBasicMaterial({ map: canvasTex(128, 256, g => { g.filter = 'blur(16px)'; g.fillStyle = '#fff'; g.fillRect(34, 36, 60, 184); }), color: c, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false }),
+      new THREE.PlaneGeometry(2.9, 5.2).rotateX(-Math.PI / 2).translate(0, .07 + [0, .065, .125][M.drop || 0], 0));
+  }
+  if (M.banner && M.roof !== 2) { /* ön cam yazısı */
+    const top = M.roof === 1 ? 1.2 : 1.38;
+    add(decal(512, 96, g => { g.fillStyle = '#fff'; g.font = 'italic 900 58px system-ui'; g.textAlign = 'center'; g.fillText(M.banner, 256, 68, 500); }, { emissive: 0x333333 }),
+      new THREE.PlaneGeometry(1.0, .19).rotateX(-(M.roof === 1 ? 1.15 : .9)).translate(0, top - .07, M.roof === 1 ? .66 : .6));
+  }
+}
+
 /* kind: classic | sedan | hatch | suv | van */
-export function makeCar({ kind = 'sedan', color = 0x8e1f1f, police = false, taxi = false, plateText = '34 ŞHN 71', hero = false } = {}) {
-  const S = shared(), st = STYLES[kind], modern = kind !== 'classic', paint = paintMat(police ? 0xf4f6f9 : color);
+export function makeCar({ kind = 'sedan', color = 0x8e1f1f, police = false, taxi = false, plateText = '34 ŞHN 71', hero = false, mod = null } = {}) {
+  const M = mod || {}, base = STYLES[kind], modern = kind !== 'classic', paint = paintMat(police ? 0xf4f6f9 : color);
+  let S = shared();
+  if (hero) { /* oyuncunun aracı: hasar ve modifiye için kendine ait malzemeler */
+    S = { ...S, glass: S.glass.clone(), head: S.head.clone(), chrome: S.chrome.clone() };
+    if (M.tint) { S.glass.color.set(0x05070a); S.glass.opacity = 0.96; }
+    if (M.light) { S.head.emissive.set([0, 0x2a7bff, 0xa23bff, 0xff2a2a][M.light]); S.head.color.set([0, 0x9cc4ff, 0xd3a8ff, 0xffb0b0][M.light]); }
+    if (M.finish === 1) { paint.metalness = 0.15; paint.roughness = 0.75; paint.clearcoat = 0; }
+    if (M.finish === 2) { paint.color.set(0xdfe6ee); paint.metalness = 1; paint.roughness = 0.08; paint.envMapIntensity = 1.6; }
+    for (const m of [S.glass, S.head, S.chrome, paint]) m.userData.own = true;
+  }
+  /* tavan kesme: kabin yüksekliği kemer çizgisine doğru basılır */
+  let st = base;
+  if (M.roof === 1) st = { ...base, cab: base.cab.map(([z, y]) => [z, 0.93 + (y - 0.93) * 0.62]) };
+  const open = M.roof === 2;
+  const two = M.finish === 3 ? std({ color: 0x050506, metalness: 0.25, roughness: 0.38, envMapIntensity: 0.5 }) : null;
+  const loose = new Map(); /* kopabilen parçalar: tamponlar, aynalar */
+  const drop = (name, mat, ...g) => { if (!hero) return add(mat, ...g); (loose.get(name) || loose.set(name, []).get(name)).push([mat, g]); };
   if (police) { paint.metalness = .25; paint.envMapIntensity = .9; }
   const parts = new Map();
   const add = (mat, ...g) => (parts.get(mat) || parts.set(mat, []).get(mat)).push(...g.filter(Boolean));
   const zf = st.top.at(-1)[0], zr = st.top[0][0], W = z => curve(st.wid, z), Y = z => curve(st.top, z);
   add(paint, bodyGeo(st));
   const cab = cabGeo(st);
-  add(paint, cab.geo[0]); add(S.glass, cab.geo[1]);
+  if (!open) { add(two || paint, cab.geo[0]); add(S.glass, cab.geo[1]); }
+  else { /* üstü kesik: yalnız ön cam, çerçevesi ve koruma barı */
+    const z0 = st.cab.at(-1)[0] - .02, y0 = .94, z1 = .5, y1 = 1.33;
+    for (const s of [-1, 1]) { add(S.chrome, beam([s * .76, y0, z0], [s * .66, y1, z1], .05), beam([s * .62, .9, -.75], [s * .62, 1.28, -.75], .07)); }
+    add(S.chrome, beam([-.66, y1, z1], [.66, y1, z1], .05), beam([-.62, 1.28, -.75], [.62, 1.28, -.75], .07));
+    add(S.glass, new THREE.PlaneGeometry(1.36, Math.hypot(z0 - z1, y1 - y0)).rotateX(-Math.atan2(z0 - z1, y1 - y0)).translate(0, (y0 + y1) / 2, (z0 + z1) / 2));
+  }
+  if (two) add(two, box(1.3, .012, .95, 0, Y(1.55) + .045, 1.5), box(1.3, .012, .5, 0, Y(-1.75) + .045, -1.75));
   const at = (z, i) => cab.ring(z)[i];
   /* çamurluk kemerleri, davlumbaz */
   for (const wz of st.axle) {
@@ -177,22 +257,23 @@ export function makeCar({ kind = 'sedan', color = 0x8e1f1f, police = false, taxi
     const x = y => s * (W(y) + .004), yb = Y(.3);
     /* orta direk, cam çıtaları, kapı derzleri, kollar, aynalar */
     const p0 = at(st.bz, 0), p2 = at(st.bz, 2);
-    add(S.black, beam([s * p0[0], p0[1], st.bz], [s * p2[0], p2[1], st.bz], .045, .085));
+    if (!open) add(S.black, beam([s * p0[0], p0[1], st.bz], [s * p2[0], p2[1], st.bz], .045, .085));
     const [a, b] = [st.cz, st.cab.at(-1)[0] - .08];
-    for (let z = a; z < b - .01; z += .2) { const z2 = Math.min(b, z + .2), q = at(z, 0), r = at(z2, 0); add(modern ? S.black : S.chrome, beam([s * (q[0] + .006), q[1] + .012, z], [s * (r[0] + .006), r[1] + .012, z2], .022)); }
+    for (let z = a; !open && z < b - .01; z += .2) { const z2 = Math.min(b, z + .2), q = at(z, 0), r = at(z2, 0); add(modern ? S.black : S.chrome, beam([s * (q[0] + .006), q[1] + .012, z], [s * (r[0] + .006), r[1] + .012, z2], .022)); }
     for (const z of [st.cz - .12, st.bz, st.cab.at(-1)[0] - .12]) add(S.black, box(.008, yb - st.sill - .12, .012, x(z), (yb + st.sill) / 2 - .01, z));
     for (const z of [st.cz + .1, st.bz + .16]) add(modern ? paint : S.chrome, box(.028, .032, .16, x(z), Y(z) - .12, z));
     add(modern ? S.black : S.chrome, box(.012, modern ? .05 : .03, st.axle[0] - st.axle[1] - 1, x(0), modern ? st.sill + .07 : .66, (st.axle[0] + st.axle[1]) / 2));
     add(S.black, box(.05, .1, st.axle[0] - st.axle[1] - .9, s * (W(0) - .06), st.sill + .02, (st.axle[0] + st.axle[1]) / 2));
     const mz = st.cab.at(-1)[0] - .18, my = Y(mz) + .1;
-    add(paint, rbox(.2, .12, .13, .045, s * (W(mz) + .1), my, mz)); add(S.black, box(.1, .03, .06, s * (W(mz) + .01), my - .05, mz), box(.16, .09, .006, s * (W(mz) + .1), my, mz - .068));
+    drop('ayna' + s, M.chrome ? S.chrome : paint, rbox(.2, .12, .13, .045, s * (W(mz) + .1), my, mz)); drop('ayna' + s, S.black, box(.1, .03, .06, s * (W(mz) + .01), my - .05, mz), box(.16, .09, .006, s * (W(mz) + .1), my, mz - .068));
   }
   const tail = std({ color: 0x9c0c0c, emissive: 0xff1508, emissiveIntensity: .35, roughness: .12, metalness: .3 });
   const fz = zf + .012, rz = zr - .012;
   if (!modern) {
     for (const [z, d] of [[zf + .03, 1], [zr - .03, -1]]) {
-      add(S.chrome, rbox(1.66, .11, .14, .05, 0, .47, z));
-      for (const s of [-1, 1]) { add(S.chrome, rbox(.14, .1, .34, .04, s * .8, .47, z - d * .15)); add(S.black, box(.07, .15, .05, s * .45, .47, z + d * .075)); }
+      const who = d > 0 ? 'ontampon' : 'arkatampon';
+      drop(who, S.chrome, rbox(1.66, .11, .14, .05, 0, .47, z));
+      for (const s of [-1, 1]) { drop(who, S.chrome, rbox(.14, .1, .34, .04, s * .8, .47, z - d * .15)); drop(who, S.black, box(.07, .15, .05, s * .45, .47, z + d * .075)); }
     }
     add(S.black, box(.86, .19, .03, 0, .65, fz));
     for (let i = 0; i < 4; i++) add(S.chrome, box(.86, .012, .012, 0, .58 + i * .047, fz + .02));
@@ -227,11 +308,15 @@ export function makeCar({ kind = 'sedan', color = 0x8e1f1f, police = false, taxi
   add(S.skin, new THREE.SphereGeometry(.095, 14, 10).translate(.34, by + .32, -.1));
   add(S.black, new THREE.SphereGeometry(.107, 14, 8, 0, 6.3, 0, 1.7).rotateX(-.45).translate(.34, by + .335, -.11), rbox(.4, .28, .2, .08, .34, by + .1, -.13), new THREE.TorusGeometry(.14, .016, 8, 22).rotateX(-.45).translate(.34, by + .12, .52));
 
+  if (hero) addMods({ M, S, paint, two, add, st, W, Y, zf, zr });
   const body = new THREE.Group();
-  for (const [mat, list] of parts) {
+  const bake = (mat, list) => {
     const g = mergeGeometries(list.map(x => { const y = x.index ? x.toNonIndexed() : x; for (const k of Object.keys(y.attributes)) if (!['position', 'normal', 'uv'].includes(k)) y.deleteAttribute(k); return y; }));
-    const m = new THREE.Mesh(g, mat); m.castShadow = mat !== S.glass; m.receiveShadow = true; body.add(m);
-  }
+    const m = new THREE.Mesh(g, mat); m.castShadow = mat !== S.glass; m.receiveShadow = true; return m;
+  };
+  for (const [mat, list] of parts) body.add(bake(mat, list));
+  const falling = {};
+  for (const [name, list] of loose) { const g = falling[name] = new THREE.Group(); for (const [mat, geo] of list) g.add(bake(mat, geo)); body.add(g); }
   const extra = {};
   const roofY = curve(st.cab, -.2);
   if (police) {
@@ -262,11 +347,14 @@ export function makeCar({ kind = 'sedan', color = 0x8e1f1f, police = false, taxi
   const wheels = [];
   for (const [wz, front] of [[st.axle[0], true], [st.axle[1], false]]) for (const s of [-1, 1]) {
     const hub = new THREE.Group(), spin = wheel(modern);
-    hub.position.set(s * (W(wz) - .085), WR, wz); hub.add(spin); root.add(hub);
+    if (hero && M.rim) styleRim(spin, M.rim, S);
+    hub.position.set(s * (W(wz) - .085 + (M.fender ? .06 : 0)), WR, wz); hub.add(spin); root.add(hub);
+    if (M.drop) spin.rotation.z = 0, hub.rotation.z = s * .035 * M.drop;
     spin.children.forEach(c => { c.castShadow = true; });
     wheels.push({ hub, spin, front });
   }
-  return { root, tilt, body, wheels, paint, tail, ...extra };
+  const ride = [0, .065, .125][M.drop || 0]; tilt.position.y = -ride;
+  return { root, tilt, body, wheels, paint, tail, falling, glass: S.glass, head: S.head, ride, roofOpen: open, ...extra };
 }
 
 /* uzak araçlar için meshoptimizer ile sadeleştirilmiş tek parça LOD */

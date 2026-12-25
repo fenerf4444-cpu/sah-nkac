@@ -55,3 +55,28 @@ export const CHAPTERS = [
 ];
 export const CHASE_LINES = ['Telsizde adın geçiyor, gözünü dört aç.', 'Sirenler yaklaşıyor. Turbo FM’i açtım, ayağını gazdan çekme.', 'Bir yıldız daha… Ara sokaklar seni bekliyor.'];
 export const COP_LINES = ['Şahin görüldü, takipteyiz.', 'Şüpheli araç hız yapıyor, destek istiyoruz.', 'Sağa çek! Hemen sağa çek!'];
+
+/* telsiz: {s} cadde, {h} mahalle */
+export const RADIO_CHASE = [
+  'Merkez, şüpheli Şahin {s} üzerinde. Egzozu {h} muhtarlığından duyuluyor.',
+  'Tüm ekipler {h}! {s} üzerinde bir Şahin, kendini uçak sanıyor.',
+  'Merkez, araç {s} istikametinde yan yan gidiyor. Düz gitmeyi unutmuş olabilir.',
+  '{s} üzerinde takipteyiz amirim. Plakayı okuyamıyorum, egzoz dumanından.',
+  '{h} ekibi, Şahin size doğru geliyor. Çayınızı bırakın, kaldırımdan inmeyin.',
+  'Merkez, şüphelinin aracı o kadar basık ki {s} üzerindeki logar kapaklarını topluyor.',
+  'Amirim {s} köşesindeki simitçi ifade verdi: “Abi rüzgârından simit sattım” diyor.',
+  'Dikkat, Şahin {h} içinde. Arkasında stututu sesi, önünde hayalleri var.',
+  'Ekip on yedi, {s} girişine barikat kurun. Bariyer yoksa pazar tezgâhı da olur.',
+];
+export const RADIO_CALM = [
+  'Merkez, {h} sakinlerinden ihbar: biri gece gece ara gaz veriyor.',
+  '{s} üzerinde modifiyeli bir Şahin bildirildi. Camında yazı var, altında karizma.',
+  'Merkez, {s} esnafı soruyor: o patlayan egzoz mu, düğün mü?',
+  '{h} devriyesi, kahvehane önünden bir Şahin geçti, okey taşları yerinden oynadı.',
+  'Amirim {s} trafiği normal. Bir kedi yaya geçidini kullandı, tebrik ettik.',
+];
+export const RADIO_CRASH = [
+  'Merkez, {s} üzerinde kaza sesi. Kaporta ustasına iş çıktı.',
+  '{h} ekibi bildiriyor: tamponun biri yolda, sahibi yoluna devam ediyor.',
+];
+export const RADIO_FIRE = 'Merkez, {s} üzerinde araç alev alıyor! Şoför hâlâ gaza basıyor, itfaiyeyi gönderin.';

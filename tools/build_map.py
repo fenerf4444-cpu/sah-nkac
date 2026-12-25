@@ -31,7 +31,7 @@ water = water.intersection(AREA).buffer(1).buffer(-1).simplify(2)
 # ---------- yollar ----------
 CLS = {'motorway': 'ana', 'trunk': 'ana', 'primary': 'ana', 'secondary': 'cadde', 'tertiary': 'cadde',
        'residential': 'sokak', 'unclassified': 'sokak', 'living_street': 'dar'}
-WIDTH = {'ana': 15, 'cadde': 11.5, 'sokak': 8.4, 'dar': 7.2, 'kopru': 18}
+WIDTH = {'ana': 21, 'cadde': 16.5, 'sokak': 12, 'dar': 10, 'kopru': 23}
 raw = []  # [u, v, coords, type, name, oneway, bridge]
 for r in load('segment'):
     if r['subtype'] != 'road' or r['class'] not in CLS: continue

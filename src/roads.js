@@ -1,10 +1,10 @@
 /* Gerçek yol ağı (public/map.json, OpenStreetMap/Overture). Trafik, polis, GPS ve şehir kurucu bunu paylaşır. */
-export const TYPES = {
-  ana:   { w: 15, lanes: 2, walk: 2.6, speed: 17 },
-  cadde: { w: 11.5, lanes: 1, walk: 2.2, speed: 13 },
-  sokak: { w: 8.4, lanes: 1, walk: 1.3, speed: 9 },
-  dar:   { w: 7.2, lanes: 1, walk: 0, speed: 7 },
-  kopru: { w: 18, lanes: 2, walk: 2.4, speed: 17 },
+export const TYPES = { /* sürüş keyfi için gerçek ölçüden geniş */
+  ana:   { w: 21, lanes: 2, walk: 2.4, speed: 17 },
+  cadde: { w: 16.5, lanes: 2, walk: 1.9, speed: 13 },
+  sokak: { w: 12, lanes: 1, walk: 1.2, speed: 9 },
+  dar:   { w: 10, lanes: 1, walk: 0, speed: 7 },
+  kopru: { w: 23, lanes: 2, walk: 2.4, speed: 17 },
 };
 export let MAP;
 export const nodes = [];

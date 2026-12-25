@@ -23,6 +23,12 @@ Cloudflare Pages / Netlify için: derleme komutu `npm run build`, yayın klasör
 | Z / X, T, M | İstasyon, şarkı, radyo aç-kapat |
 | H, R, Esc | Korna, aracı düzelt, duraklat |
 | G | Büyük harita (küçük haritaya dokunmak da açar) |
+| V | Ara gaz |
+| C / 🚁 | Kamera: yakın, uzak, kaput, helikopter |
+
+## Garaj ve hasar
+
+Garajda egzoz/turbo ses ayarı ve görünüm modifiyesi (`src/mods.js`). Çarpmalar göçük, çatlak cam, kopan parça, duman ve sonunda motor yangını yapar (`src/damage.js`).
 
 ## Radyo
 

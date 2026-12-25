@@ -54,7 +54,7 @@ ao._overrideVisibility = () => {
   for (const o of ao._visibilityCache) o.visible = false;
 };
 composer.addPass(ao);
-export const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.45, 0.95);
+export const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.5, 0.92);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 export const fx = new ShaderPass(SpeedShader);
@@ -133,7 +133,7 @@ export function applyTime(name) {
   hemi.intensity = t.hemi;
   renderer.toneMappingExposure = t.exp;
   scene.fog = new THREE.FogExp2(t.fog, t.fd);
-  bloom.strength = t.bloom;
+  bloom.strength = t.bloom * 1.3;
   return t;
 }
 
