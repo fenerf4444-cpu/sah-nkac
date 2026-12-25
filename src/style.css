@@ -143,3 +143,13 @@ body.arrows #arrows{display:flex}body.arrows #steerZone{display:none}
 }
 @media (max-height:460px){.dialog{top:66px}#map{top:96px;width:92px}.pedals{transform:scale(.88);transform-origin:right bottom}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+#map{pointer-events:auto;cursor:pointer}
+#place{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(110px + clamp(96px,24vmin,170px));pointer-events:auto;text-align:left;text-shadow:0 2px 8px #000,0 0 3px #000;border-left:3px solid #ffb23d;padding:2px 9px;max-width:42vw}
+#place b{display:block;font:800 20px 'Barlow Condensed';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#place small{font-weight:600;color:#ffd9a0}
+#place.pop{animation:rise .4s}
+@media (max-height:460px){#place{top:196px}}
+@media (orientation:portrait){#place{top:calc(116px + clamp(96px,24vmin,170px))}}
+#bigMap{width:100%;aspect-ratio:1;border-radius:16px;margin-bottom:6px}
+a.btn{text-align:center;text-decoration:none;color:inherit}

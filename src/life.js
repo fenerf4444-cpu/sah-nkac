@@ -1,6 +1,6 @@
 /* Sokak hayatı: yürüyen yayalar ve lastik izleri. */
 import * as THREE from 'three';
-import { edges, pointOn } from './roads.js';
+import { edgesNear, pointOn } from './roads.js';
 import { solidAt } from './world.js';
 import { scene } from './gfx.js';
 
@@ -22,14 +22,14 @@ export class People {
       return { e: null, x: 0, z: 0, jx: 0, jz: 0, s: 0, phase: Math.random() * 7, size: 0.92 + Math.random() * 0.14 };
     });
     this.o = new THREE.Object3D();
-    this.walk = edges.filter(e => e.walk >= 2 && e.type !== 'cevre');
   }
   spawn(p, px, pz) {
-    for (let i = 0; i < 8; i++) {
-      const e = this.walk[Math.floor(Math.random() * this.walk.length)], s = 10 + Math.random() * Math.max(1, e.len - 20), q = pointOn(e, s);
+    const list = edgesNear(px, pz, 100).filter(e => e.walk >= 1.2);
+    for (let i = 0; i < 8 && list.length; i++) {
+      const e = list[Math.floor(Math.random() * list.length)], s = 10 + Math.random() * Math.max(1, e.len - 20), q = pointOn(e, s);
       const d = Math.hypot(q.x - px, q.z - pz);
       if (d > 120 || (p.e && d < 45)) continue;
-      Object.assign(p, { e, s, side: Math.random() < 0.5 ? 1 : -1, off: e.w / 2 + 0.9 + Math.random() * Math.max(0.2, e.walk - 1.8), dir: Math.random() < 0.5 ? 1 : -1, v: 0.8 + Math.random() * 0.8, jx: 0, jz: 0 });
+      Object.assign(p, { e, s, side: Math.random() < 0.5 ? 1 : -1, off: e.w / 2 + 0.35 + Math.random() * Math.max(0.2, e.walk - 0.8), dir: Math.random() < 0.5 ? 1 : -1, v: 0.8 + Math.random() * 0.8, jx: 0, jz: 0 });
       return;
     }
   }
@@ -50,7 +50,7 @@ export class People {
       p.x += p.jx; p.z += p.jz;
       const hidden = solidAt(p.x, p.z);
       const a = Math.atan2(q.dx * p.dir, q.dz * p.dir), sw = Math.sin(t * p.v * (run ? 11 : 5) + p.phase) * (run ? 0.85 : 0.5), k = hidden ? 0 : p.size;
-      const rx = Math.cos(a), rz = -Math.sin(a), y = 0.14;
+      const rx = Math.cos(a), rz = -Math.sin(a), y = 0.02;
       const put = (mesh, side, h, rotX) => { o.position.set(p.x + rx * side * k, y + h * k, p.z + rz * side * k); o.rotation.set(rotX, a, 0, 'YXZ'); o.scale.setScalar(k); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); };
       put(this.torso, 0, 1.17, 0); put(this.head, 0, 1.66, 0); put(this.hair, 0, 1.68, 0);
       put(this.legs[0], 0.1, 0.83, sw); put(this.legs[1], -0.1, 0.83, -sw);

@@ -1,5 +1,3 @@
-import { at } from './roads.js';
-
 export const CAST = {
   deniz: { name: 'Deniz • Gece Frekansı', color: '#b06bff' },
   elif: { name: 'Elif', color: '#35c9a5' },
@@ -8,48 +6,48 @@ export const CAST = {
   telsiz: { name: 'Polis Telsizi', color: '#4da3ff' },
   sen: { name: 'Sen • Mert', color: '#e8ecf4' },
 };
-const P = (i, j, dx = 0, dz = 0) => ({ x: at(i, j).x + dx, z: at(i, j).z + dz });
+/* konumlar gerçek koordinat: [enlem, boylam] */
 
-export const INTRO = 'İstanbul’u andıran iki yakalı bir şehir. Rıfat Usta’nın oto tamirhanesi, Demirkan İnşaat’ın yıkım listesinde. Usta bir gece kayboldu. Geriye çırağı Mert’e kalan tek şey: 1971 model kiremit rengi Şahin ve torpidodaki bir kaset.';
+export const INTRO = 'İstanbul, Haliç’in iki yakası. Süleymaniye’deki Rıfat Usta’nın oto tamirhanesi, Demirkan İnşaat’ın yıkım listesinde. Usta bir gece kayboldu. Geriye çırağı Mert’e kalan tek şey: 1971 model kiremit rengi Şahin ve torpidodaki bir kaset.';
 
 /* goal türleri: reach | escape | collect | tail */
 export const CHAPTERS = [
-  { id: 1, title: 'Emanet', place: 'Eski Çarşı → Meydan', tod: 'sunset', reward: 500, start: P(0, 3), goal: { type: 'reach', to: [P(3, 3, 0, 0)], time: 110 },
+  { id: 1, title: 'Emanet', place: 'Süleymaniye → Eminönü', tod: 'sunset', reward: 500, start: [41.0150, 28.9652], goal: { type: 'reach', to: [[41.0172, 28.9702]] },
     brief: 'Usta’nın Şahin’i sende. Kaseti plakçı Elif’e götür. Arabaya alış: gaz, fren, el freni.',
     before: [['rifat', 'Mert… bu kaseti dinliyorsan işler ters gitti demektir. Şahin sana emanet. Kaseti Elif’e götür.'], ['deniz', 'Gece Frekansı’ndan herkese iyi akşamlar. Bu şarkı, yolda kalanlara.']],
     during: [[6, 'sen', 'Hadi emektar, utandırma beni.'], [16, 'deniz', 'Meydan tarafında trafik akıcı. Makas atanlara selam olsun, atmayanlara daha çok.']],
     after: [['elif', 'Babamın sesi bu… Kasetin devamı dört parçaya bölünmüş. Ve Demirkan’ın adamları da duymuş.']] },
-  { id: 2, title: 'İlk Siren', place: 'Ana Bulvar', tod: 'sunset', reward: 800, start: P(3, 2), goal: { type: 'escape', wanted: 2, time: 150 },
+  { id: 2, title: 'İlk Siren', place: 'Ragıp Gümüşpala Caddesi', tod: 'sunset', reward: 800, start: [41.0176, 28.9688], goal: { type: 'escape', wanted: 2, time: 150 },
     brief: 'Komiser Demirkan peşine ekip taktı. Görüş alanından çık, yıldızlar sönene kadar saklan.',
     before: [['telsiz', 'Tüm ekiplere: kiremit rengi Şahin, plaka 34 ŞHN 71. Durdurun.'], ['deniz', 'Mert, ben Deniz. Ara sokaklar dostun. Gözden kaybol, sirenler yorulur.']],
     during: [[10, 'demirkan', 'O kaseti bana ver evlat, kimsenin canı yanmasın.'], [25, 'deniz', 'Köşeyi dön, düz gitme. Seni görmedikleri sürece kazanıyorsun.']],
     after: [['deniz', 'İzini kaybettiler! Sende bu yetenek varken radyoya haber yetişmez.']] },
-  { id: 3, title: 'Dört Parça', place: 'Eski Çarşı, yağmur', tod: 'rain', reward: 900, start: P(1, 2), goal: { type: 'collect', items: [P(1, 3), P(0, 2), P(0, 1, 0, -60), P(2, 0)], time: 170 },
+  { id: 3, title: 'Dört Parça', place: 'Tahtakale • Mahmutpaşa • Vefa', tod: 'rain', reward: 900, start: [41.0167, 28.9678], goal: { type: 'collect', items: [[41.0130, 28.9706], [41.0115, 28.9655], [41.0164, 28.9602], [41.0200, 28.9612]] },
     brief: 'Usta kasetin parçalarını dört dosta bırakmış. Yağmurlu sokaklarda süre dolmadan hepsini topla. Zemin kaygan.',
     before: [['elif', 'Kahveci, sahaf, simitçi, bir de eski bekçi. Babam kimseye tek başına güvenmezdi.']],
     during: [[8, 'sen', 'Yol cam gibi. Gazı yumuşak ver.'], [30, 'elif', 'Acele et, dükkânlar kapanıyor.']],
-    after: [['rifat', '…Demirkan, yıkım ruhsatlarını sahte imzayla çıkardı. Kanıt karşı yakada, verici binasında.']] },
-  { id: 4, title: 'Karşı Yaka', place: 'Boğaz Köprüsü', tod: 'night', reward: 1200, start: P(3, 2), goal: { type: 'reach', to: [P(4, 2), P(5, 2), P(6, 1)], time: 100, wanted: 2 },
-    brief: 'Köprüden karşıya geç. Ekipler uyanık, süre kısa. Nitroyu düzlüğe sakla.',
+    after: [['rifat', '…Demirkan, yıkım ruhsatlarını sahte imzayla çıkardı. Kanıt yayınlanmalı. Verici Galata Kulesi’nin dibinde.']] },
+  { id: 4, title: 'Karşı Yaka', place: 'Galata Köprüsü • Karaköy', tod: 'night', reward: 1200, start: [41.0170, 28.9712], goal: { type: 'reach', to: [[41.0201, 28.9731], [41.0229, 28.9752], [41.0262, 28.9818]], wanted: 2 },
+    brief: 'Galata Köprüsü’nden karşıya geç. Ekipler uyanık, süre kısa. Nitroyu düzlüğe sakla.',
     before: [['deniz', 'Köprü şu an açık ama uzun sürmez. Gazla, ben telsizi dinliyorum.']],
     during: [[9, 'telsiz', 'Şahin köprü istikametinde. Ekip 34, önünü kesin.'], [24, 'deniz', 'Işıklara bak Mert. Şehir buradan bambaşka görünüyor, değil mi?']],
     after: [['elif', 'Geçtin! Ama Demirkan’ın siyah minibüsü kanıt kutusunu taşıyor.']] },
-  { id: 5, title: 'Siyah Minibüs', place: 'İş Merkezi', tod: 'day', reward: 1400, start: P(6, 2), goal: { type: 'tail', time: 120 },
+  { id: 5, title: 'Siyah Minibüs', place: 'Tophane • Meclis-i Mebusan', tod: 'day', reward: 1400, start: [41.0268, 28.9815], goal: { type: 'tail', time: 130 },
     brief: 'Minibüsü takip et ve üç kez sertçe çarparak durdur. Gözden kaybetme.',
     before: [['elif', 'Kutu o minibüste. Nereye gittiğini bilmiyoruz, kaçırma!']],
     during: [[7, 'sen', 'Kusura bakma kaporta, bu iş çizilmeden olmaz.'], [28, 'demirkan', 'Sür! Sakın durma!']],
     after: [['sen', 'Kutu bizde. İçinde defterler, imzalar… hepsi burada.'], ['demirkan', 'Sen bittin evlat. Bütün şehir seni arayacak.']] },
-  { id: 6, title: 'Abluka', place: 'Doğu Yakası', tod: 'night', reward: 1800, start: P(6, 2), goal: { type: 'escape', wanted: 4, time: 210 },
+  { id: 6, title: 'Abluka', place: 'Şişhane • Tepebaşı', tod: 'night', reward: 1800, start: [41.0288, 28.9732], goal: { type: 'escape', wanted: 4, time: 210 },
     brief: 'Dört yıldız. Yol barikatları ve helikopter. Köprüler, ara yollar, ne gerekiyorsa.',
     before: [['telsiz', 'Kod kırmızı. Hava desteği kalktı. Barikat kurun.'], ['deniz', 'Helikopter geldi. Işığından kaç, hız tek başına yetmez.']],
     during: [[20, 'deniz', 'Barikat görürsen kenarından sıyır ya da geri dön. Cesaret güzel, akıl daha güzel.']],
     after: [['deniz', 'İnanılmaz! Canlı yayında anlatsam kimse inanmaz. Aslında… anlatacağım.']] },
-  { id: 7, title: 'Canlı Yayın', place: 'Verici Kulesi', tod: 'rain', reward: 2000, start: P(7, 4), goal: { type: 'reach', to: [P(6, 2), P(5, 1), { x: 620, z: -332 }], time: 120, wanted: 3 },
-    brief: 'Kanıtları verici binasına yetiştir. Deniz bütün şehre yayınlayacak.',
+  { id: 7, title: 'Canlı Yayın', place: 'Cihangir → Galata Kulesi', tod: 'rain', reward: 2000, start: [41.0315, 28.9828], goal: { type: 'reach', to: [[41.0262, 28.9818], [41.0229, 28.9752], [41.0254, 28.9741]], wanted: 3 },
+    brief: 'Kanıtları Galata Kulesi’nin dibindeki vericiye yetiştir. Deniz bütün şehre yayınlayacak.',
     before: [['deniz', 'Mikrofon hazır. Sen kutuyu getir, gerisini ben şehre duyururum.']],
-    during: [[12, 'demirkan', 'O yayını keserim! Tüm birimler vericiye!'], [34, 'elif', 'Babamdan haber var: yaşıyor! Eski vapur iskelesinde.']],
+    during: [[12, 'demirkan', 'O yayını keserim! Tüm birimler Galata’ya!'], [34, 'elif', 'Babamdan haber var: yaşıyor! Karaköy iskelesinde.']],
     after: [['deniz', 'Sevgili dinleyiciler, bu gece size bir ustanın hikâyesini anlatacağım. İmzalarıyla birlikte.']] },
-  { id: 8, title: 'Son Gece', place: 'İki Köprü', tod: 'night', reward: 4000, start: P(6, 0), goal: { type: 'reach', to: [P(5, 0), P(4, 0), P(3, 2), P(4, 2), P(5, 2), P(5, 4)], time: 230, wanted: 5 },
+  { id: 8, title: 'Son Gece', place: 'Atatürk ve Galata köprüleri', tod: 'night', reward: 4000, start: [41.0262, 28.9728], goal: { type: 'reach', to: [[41.0233, 28.9656], [41.0196, 28.9612], [41.0172, 28.9702], [41.0201, 28.9731], [41.0222, 28.9757]], wanted: 5 },
     brief: 'Usta’yı almaya iskeleye. Demirkan’ın son kozu: bütün şehir. İki köprüyü de geç.',
     before: [['demirkan', 'Yayın mayın… Sen o iskeleye varamayacaksın.'], ['deniz', 'Mert, bütün şehir radyoda. Bu gece herkes senin tarafında. Sür!']],
     during: [[18, 'telsiz', 'Merkez: Komiser Demirkan hakkında yakalama kararı… tekrar ediyorum…'], [50, 'elif', 'Babam seni bekliyor. Şahin’in sesini tanırmış.']],

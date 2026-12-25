@@ -10,7 +10,8 @@ import * as THREE from 'three';
 import * as G from './gfx.js';
 import * as W from './world.js';
 import * as A from './audio.js';
-import { edges, pointOn, nodes, nearestRoad, route, at, shoreW } from './roads.js';
+import { initRoads, MAP, size, edges, pointOn, nodes, nearestRoad, route, routeLength, geo, latlon, hoodAt } from './roads.js';
+import { Effects, Reflection } from './effects.js';
 import { makeCar, simplifierReady } from './carmodel.js';
 import { Body, ChaseCam, syncCar, clamp, damp, wrap } from './car.js';
 import { Traffic, Police, parkedCars } from './ai.js';
@@ -30,7 +31,7 @@ try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) Object.assign(save
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* gizli sekme */ } };
 
 /* ---------- durum ---------- */
-let people, skids, state = 'load', t = 0, acc = 0, tod = G.TOD.sunset, traffic, police, hero, rain, marker, runner;
+let people, skids, effects, mirror, slowmo = 0, combo = 0, comboT = 0, lastGear = 1, state = 'load', t = 0, acc = 0, tod = G.TOD.sunset, traffic, police, hero, rain, marker, runner;
 const player = new Body();
 const cam = new ChaseCam(camera);
 let M = null; // görev
@@ -141,7 +142,7 @@ function applySettings(q) {
   const S = save.set;
   A.settings.music = S.music; A.settings.sfx = S.sfx; A.settings.voice = S.voice; A.setVolumes();
   document.body.classList.toggle('arrows', S.steer === 'arrows');
-  if (q) G.setQuality(S.quality);
+  if (q) { G.setQuality(S.quality); mirror.enable(S.quality !== 'low'); }
 }
 
 function setTime(name) {
@@ -154,10 +155,10 @@ function setTime(name) {
 function toMenu(t2 = tab) {
   state = 'menu'; M = null; restoreRadio(); sayQ = []; sayT = 0; A.hush(); A.quiet(); A.radio.muffle(false); releaseAll();
   $('dialog').classList.remove('on'); sheet(null);
-  police.clear(); traffic.clear(); marker.visible = false; if (runner) runner.m.root.visible = false;
+  police.clear(); traffic.clear(); effects.clear(); marker.visible = false; if (runner) runner.m.root.visible = false;
   setTime('sunset');
-  const n = at(4, 3); const z = n.z - 120, r = nearestRoad(n.x, z);
-  player.place(r.x + 2, r.z, 0.25); syncCar(hero, player, 1);
+  const n = geo(41.0229, 28.9752), r = nearestRoad(n.x, n.z), d = pointOn(r.e, r.s);
+  player.place(r.x, r.z, Math.atan2(d.dx, d.dz)); syncCar(hero, player, 1);
   camera.up.set(0, 1, 0);
   show('home'); switchTab(t2);
 }
@@ -172,24 +173,31 @@ function reset(start, look) {
   const r = nearestRoad(start.x, start.z), p = pointOn(r.e, r.s);
   let yaw = Math.atan2(p.dx, p.dz);
   if (look) { const rt = route(r.x, r.z, look.x, look.z), q = rt.find(q => Math.hypot(q.x - r.x, q.z - r.z) > 12); if (q && (q.x - r.x) * p.dx + (q.z - r.z) * p.dz < 0) yaw += Math.PI; }
-  player.place(r.x - Math.cos(yaw) * r.e.w * 0.2, r.z + Math.sin(yaw) * r.e.w * 0.2, yaw);
+  const off = r.e.one ? 0 : r.e.w * 0.2;
+  player.place(r.x - Math.cos(yaw) * off, r.z + Math.sin(yaw) * off, yaw);
 }
 const restoreRadio = () => { if (A.radio.back !== undefined) { if (A.radio.i === 2) A.radio.tune(A.radio.back, false); A.radio.back = undefined; } };
 function begin() {
   const u = save.up;
   player.spec = { top: 54 + u.engine * 4.5, acc: 14 + u.engine * 1.8, grip: 15 + u.grip * 1.7, brake: 30 + u.grip * 3 };
   Object.assign(player, { hp: 100, nitro: 1, gear: 1 });
-  police.clear(); traffic.clear(); skids.clear(); cam.reset(); releaseAll();
-  sayQ = []; sayT = 0; heat = 0; driftPts = 0; gps = []; gpsT = 0; copSay = 0; lastStars = -1;
+  police.clear(); traffic.clear(); skids.clear(); effects.clear(); cam.reset(); releaseAll(); combo = 0; comboT = 0; slowmo = 0;
+  sayQ = []; sayT = 0; heat = 0; driftPts = 0; gps = []; gpsT = 0; copSay = 0; lastStars = -1; street = ''; streetT = 0;
   sheet(null); $('radioSheet').classList.remove('on'); show('hud'); state = 'play';
   restoreRadio();
   if (save.set.quality !== 'low' && isTouch && innerWidth < innerHeight) toast('Telefonu yan çevirirsen daha keyifli');
 }
+const onRoad = ([lat, lon]) => { const p = geo(lat, lon), r = nearestRoad(p.x, p.z); return { x: r.x, z: r.z }; };
 function startChapter(c) {
   setTime(c.tod);
-  const g = c.goal;
+  const g = { ...c.goal, to: c.goal.to?.map(onRoad), items: c.goal.items?.map(onRoad) }, start = onRoad(c.start);
+  if (!g.time) { /* süre gerçek yol uzunluğundan hesaplanır */
+    let from = start, L = 0;
+    for (const p of g.to || g.items) { L += routeLength(route(from.x, from.z, p.x, p.z)); from = p; }
+    g.time = Math.round(L / 14 + 35 + (g.items ? 20 : 0));
+  }
   M = { c, g, time: g.time, elapsed: 0, idx: 0, left: g.items ? [...g.items] : null, said: 0, hits: 0, lost: 0, hitCd: 0, reCop: 0, crashes: 0, top: 0 };
-  reset(c.start, g.to?.[0] || g.items?.[0]);
+  reset(start, g.to?.[0] || g.items?.[0]);
   begin();
   if (g.type === 'tail') {
     const r = nearestRoad(player.x + Math.sin(player.yaw) * 45, player.z + Math.cos(player.yaw) * 45);
@@ -232,6 +240,7 @@ const events = {
   crash(k, car, cop) {
     if (k < 2) return;
     A.sfx('crash', k); cam.shake = Math.min(1, cam.shake + k / 22);
+    effects.sparks(player.x + Math.sin(player.yaw) * 1.8, player.z + Math.cos(player.yaw) * 1.8, k); combo = 0;
     navigator.vibrate?.(Math.min(120, k * 6));
     const armor = 1 - save.up.armor * 0.18;
     player.hp = Math.max(0, player.hp - Math.max(0, k - 4) * (cop ? 0.55 : 0.75) * armor);
@@ -239,9 +248,11 @@ const events = {
     if (M?.free && !cop) { heat += k * (car ? 4 : 1); if (heat > 100) { heat = 0; police.setLevel(police.level + 1); say('telsiz', COP_LINES[1]); } }
   },
   nearMiss(speed) {
-    const gain = Math.round(speed * 1.5);
-    A.sfx('miss'); player.nitro = clamp(player.nitro + 0.14, 0, 1);
-    if (M?.free) { save.money += gain; M.earned += gain; toast(`MAKAS! +₺${gain}`, '#ffd23f'); } else toast('MAKAS! +NİTRO', '#ffd23f');
+    combo = comboT > 0 ? Math.min(combo + 1, 8) : 1; comboT = 4;
+    const gain = Math.round(speed * 1.5) * combo, x = combo > 1 ? ` x${combo}` : '';
+    A.sfx('miss'); player.nitro = clamp(player.nitro + 0.14 + combo * 0.02, 0, 1);
+    if (speed > 27) slowmo = 0.32; /* kıl payı: kısa ağır çekim */
+    if (M?.free) { save.money += gain; M.earned += gain; toast(`MAKAS${x}! +₺${gain}`, '#ffd23f'); } else toast(`MAKAS${x}! +NİTRO`, '#ffd23f');
   },
   busted() { if (M?.free) finish(false, 'YAKALANDIN', 'Komiserin adamları bu sefer hızlıydı.'); else finish(false, 'YAKALANDIN', 'Polisin yanında yavaşlama, hareket etmeye devam et.'); },
   escaped() {
@@ -334,24 +345,58 @@ function mission(dt) {
 /* ---------- gösterge ve harita ---------- */
 const dash = $('dash').getContext('2d'), map = $('map').getContext('2d');
 let mapImg;
-const MS = 0.9, MX = 980, MZ = 620;
+const MS = 0.8;
+const mx = x => (x + size.x) * MS, mz = z => (z + size.z) * MS;
 function buildMap() {
-  mapImg = document.createElement('canvas'); mapImg.width = 2200 * MS; mapImg.height = 1240 * MS;
+  mapImg = document.createElement('canvas'); mapImg.width = size.x * 2 * MS; mapImg.height = size.z * 2 * MS;
   const g = mapImg.getContext('2d');
-  g.fillStyle = '#123a52'; g.beginPath();
-  for (let z = -620; z <= 620; z += 20) g.lineTo((shoreW(z) + MX) * MS, (z + MZ) * MS);
-  for (let z = 620; z >= -620; z -= 20) g.lineTo((476 + MX) * MS, (z + MZ) * MS);
-  g.fill();
+  g.fillStyle = '#123a52'; g.fillRect(0, 0, mapImg.width, mapImg.height);
+  const ring = f => { g.moveTo(mx(f[0]), mz(f[1])); for (let i = 2; i < f.length; i += 2) g.lineTo(mx(f[i]), mz(f[i + 1])); g.closePath(); };
+  g.fillStyle = '#1c2030'; g.beginPath(); for (const r of MAP.land) r.forEach(ring); g.fill('evenodd');
+  g.fillStyle = '#1f3a2c'; g.beginPath(); MAP.parks.forEach(ring); g.fill();
+  g.fillStyle = '#2a3044'; g.beginPath(); for (const [, f] of MAP.buildings) ring(f); g.fill();
   g.lineCap = g.lineJoin = 'round';
-  for (const e of edges) { g.strokeStyle = e.type === 'kopru' ? '#c9746a' : e.type === 'bulvar' || e.type === 'cevre' ? '#8a93ab' : '#5d657c'; g.lineWidth = e.w * MS; g.beginPath(); for (const p of e.pts) g.lineTo((p.x + MX) * MS, (p.z + MZ) * MS); g.stroke(); }
+  for (const e of edges) { g.strokeStyle = e.bridge ? '#e08a6c' : e.type === 'ana' ? '#c9a24e' : e.type === 'cadde' ? '#8a93ab' : '#59617a'; g.lineWidth = e.w * MS; g.beginPath(); for (const p of e.pts) g.lineTo(mx(p.x), mz(p.z)); g.stroke(); }
 }
+/* büyük harita: gerçek sokak ve mahalle adları + Google Haritalar bağlantıları */
+function bigMap() {
+  const wasPlaying = state === 'play';
+  if (wasPlaying) { state = 'pause'; A.quiet(); A.radio.muffle(true); releaseAll(); }
+  const [lat, lon] = latlon(player.x, player.z), here = `${lat.toFixed(6)},${lon.toFixed(6)}`;
+  sheet(`<h2>Harita</h2><p class="sub">${streetName() || 'Ara sokak'} • ${hoodAt(player.x, player.z)}</p>
+    <canvas id="bigMap" width="900" height="900"></canvas>
+    <a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${here}">GOOGLE HARİTALAR'DA AÇ</a>
+    <a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${here}">SOKAK GÖRÜNÜMÜ (GERÇEK YER)</a>
+    <p class="sub" style="margin-top:12px">Harita verisi © OpenStreetMap katkıcıları, Overture Maps Foundation (ODbL).</p>
+    <button class="btn" data-act="close">KAPAT</button>`, { close: () => { sheet(null); if (wasPlaying) { state = 'play'; A.radio.muffle(false); } } });
+  const c = $('bigMap').getContext('2d'), span = 1100, k = 900 / span;
+  c.drawImage(mapImg, mx(player.x - span / 2), mz(player.z - span / 2), span * MS, span * MS, 0, 0, 900, 900);
+  const P = (x, z) => [(x - player.x) * k + 450, (z - player.z) * k + 450];
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  const label = (text, x, y, angle, font, color) => { c.save(); c.translate(x, y); c.rotate(angle); c.font = font; c.lineWidth = 5; c.strokeStyle = '#0b0d14'; c.strokeText(text, 0, 0); c.fillStyle = color; c.fillText(text, 0, 0); c.restore(); };
+  const done = new Set(), boxes = [];
+  for (const e of [...edges].sort((a, b) => b.len - a.len)) {
+    if (!e.name || done.has(e.name)) continue;
+    const p = pointOn(e, e.len / 2), [x, y] = P(p.x, p.z);
+    if (x < 30 || x > 870 || y < 20 || y > 880 || boxes.some(b => Math.hypot(b[0] - x, b[1] - y) < 70)) continue;
+    let a = Math.atan2(p.dz, p.dx); if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI;
+    done.add(e.name); boxes.push([x, y]); label(e.name, x, y, a, '600 17px Barlow', '#fff');
+  }
+  for (const [n, hx, hz] of MAP.hoods) { const [x, y] = P(hx, hz); if (x > 40 && x < 860 && y > 30 && y < 870) label(n.toLocaleUpperCase('tr'), x, y, 0, '900 22px "Barlow Condensed"', '#ffb23d'); }
+  const tp = targetPoint();
+  if (tp) { const [x, y] = P(tp.x, tp.z); c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(Math.max(16, Math.min(884, x)), Math.max(16, Math.min(884, y)), 13, 0, 7); c.fill(); }
+  c.translate(450, 450); c.rotate(Math.PI - player.yaw); c.fillStyle = '#fff'; c.strokeStyle = '#e0214f'; c.lineWidth = 5;
+  c.beginPath(); c.moveTo(0, -20); c.lineTo(14, 16); c.lineTo(0, 8); c.lineTo(-14, 16); c.closePath(); c.stroke(); c.fill();
+}
+let street = '', streetT = 0;
+const streetName = () => { const r = nearestRoad(player.x, player.z); return r.d < r.e.w + 4 ? r.e.name : ''; };
 function drawMap() {
   const W2 = 340, k = 1.15;
   map.clearRect(0, 0, W2, W2);
   map.save(); map.beginPath(); map.arc(170, 170, 170, 0, 7); map.clip();
   map.translate(170, 215); map.rotate(player.yaw + Math.PI); map.scale(k, k);
   const P = p => [(p.x - player.x) * MS, (p.z - player.z) * MS];
-  map.drawImage(mapImg, -(player.x + MX) * MS, -(player.z + MZ) * MS);
+  map.drawImage(mapImg, -mx(player.x), -mz(player.z));
   if (gps.length > 1) { map.strokeStyle = '#ffd23f'; map.lineWidth = 7; map.lineJoin = 'round'; map.beginPath(); map.moveTo(0, 0); for (const p of gps.slice(1)) map.lineTo(...P(p)); map.stroke(); }
   const dot = (p, c, r) => { let [x, y] = P(p); const d = Math.hypot(x, y), lim = 118; if (d > lim) { x *= lim / d; y *= lim / d; } map.fillStyle = c; map.beginPath(); map.arc(x, y, r, 0, 7); map.fill(); };
   for (const u of police.units) if (u.alive) dot(u.b, Math.sin(t * 10) > 0 ? '#ff3346' : '#2f8cff', 7);
@@ -380,6 +425,11 @@ function drawDash() {
 let hudT = 0;
 function hud(dt) {
   drawDash();
+  if ((streetT -= dt) <= 0) {
+    streetT = 0.5;
+    const n = streetName() || street, h = hoodAt(player.x, player.z);
+    if (n !== street || $('hood').textContent !== h) { street = n; $('street').textContent = n || 'Ara sokak'; $('hood').textContent = h; const el = $('place'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  }
   if ((hudT -= dt) > 0) return;
   hudT = 0.05;
   drawMap();
@@ -428,7 +478,9 @@ function makeMarker() {
 const STEP = 1 / 120;
 let last = performance.now(), fpsN = 0, fpsT = 0, slip = 0, wantedPrev = 0;
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const real = Math.min(0.05, (now - last) / 1000); last = now;
+  slowmo = Math.max(0, slowmo - real); comboT -= real;
+  const dt = real * (slowmo > 0 ? 0.42 : 1);
   if (state !== 'pause') t += dt;
 
   if (state === 'play') {
@@ -458,6 +510,9 @@ function frame(now) {
       A.engine(player.rpm, inp.throttle, player.speed, player.slip, player.boost, police.level ? police.nearest : 999, police.level >= 4, t);
     }
     skids.update(player, inp);
+    effects.car(player, inp, dt);
+    if (player.gear > lastGear && inp.throttle && player.speed > 20) { effects.exhaust(player, -0.48, 0.4, -2.3, false); cam.shake = Math.max(cam.shake, 0.09); A.sfx('shift'); }
+    lastGear = player.gear;
     syncCar(hero, player, dt);
     cam.update(dt, player, t);
   } else if (state === 'menu') {
@@ -470,6 +525,8 @@ function frame(now) {
     camera.updateProjectionMatrix();
   }
   if (state !== 'menu' && camera.view?.enabled) camera.clearViewOffset();
+  if (state !== 'pause') effects.update(dt);
+  if (state === 'play' || state === 'menu') mirror.update(player.x, player.z);
 
   if (state !== 'pause') { people.update(dt, t, state === 'play' ? player : { x: player.x, z: player.z, speed: 0 }); W.updateSignals(t); }
   const tp = state === 'play' || state === 'pause' ? targetPoint() : null;
@@ -488,7 +545,7 @@ function frame(now) {
   composer.render();
 
   /* kare hızı düşerse çözünürlüğü kıs */
-  fpsN++; fpsT += dt;
+  fpsN++; fpsT += real;
   if (fpsT > 2.5) {
     const fps = fpsN / fpsT; fpsN = 0; fpsT = 0;
     if (state === 'play' && fps < 38 && G.quality.scale > 0.6) { G.quality.scale -= 0.12; G.resize(); }
@@ -502,7 +559,8 @@ async function boot() {
   $('game').append(renderer.domElement);
   G.loading.onProgress = p => { $('loadBar').style.width = p * 80 + '%'; };
   try {
-    await Promise.all([G.loadAssets(), simplifierReady, document.fonts.load('900 40px "Barlow Condensed"', 'ŞİĞ')]);
+    const mapData = fetch('./map.json').then(r => { if (!r.ok) throw new Error('harita ' + r.status); return r.json(); }).then(initRoads);
+    await Promise.all([G.loadAssets(), mapData, simplifierReady, document.fonts.load('900 40px "Barlow Condensed"', 'ŞİĞ')]);
   } catch (e) {
     console.error(e); $('loadTxt').textContent = 'Yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'; return;
   }
@@ -510,19 +568,19 @@ async function boot() {
   await new Promise(r => setTimeout(r, 30));
   G.applyTime('sunset');
   W.buildWorld();
-  makeHero(); makeRain(); makeMarker();
+  makeHero(); makeRain(); makeMarker(); effects = new Effects(); mirror = new Reflection(hero);
   traffic = new Traffic(save.set.quality === 'low' ? 10 : 18);
   police = new Police();
-  parkedCars(save.set.quality === 'low' ? 25 : 45);
+  parkedCars(save.set.quality === 'low' ? 30 : 60, [[41.0150, 28.9652], [41.0170, 28.9712], [41.0229, 28.9752], [41.0285, 28.9735]].map(([a, b]) => geo(a, b)));
   people = new People(save.set.quality === 'low' ? 30 : 70); skids = new Skids();
   const van = makeCar({ kind: 'van', color: 0x111216, plateText: '34 DMR 01' }); van.root.visible = false; scene.add(van.root);
   runner = { m: van };
-  buildMap(); initRadio(); bindTouch(); applySettings(false); G.setQuality(save.set.quality);
+  buildMap(); initRadio(); bindTouch(); applySettings(false); G.setQuality(save.set.quality); mirror.enable(save.set.quality !== 'low');
   addEventListener('resize', G.resize);
   Object.assign(actions, { camera: () => { if (state === 'play') { cam.mode = (cam.mode + 1) % 3; cam.reset(); toast(['Yakın takip', 'Uzak takip', 'Kaput kamerası'][cam.mode]); } },
     pause, horn: () => { if (state === 'play') A.sfx('horn'); },
     reset: () => { if (state !== 'play' || player.speed > 8) return; const r = nearestRoad(player.x, player.z), p = pointOn(r.e, r.s); let yaw = Math.atan2(p.dx, p.dz); if (Math.cos(yaw - player.yaw) < 0) yaw += Math.PI; player.place(r.x, r.z, yaw); cam.reset(); } });
-  $('btnPause').onclick = pause; $('btnCam').onclick = actions.camera;
+  $('btnPause').onclick = pause; $('map').onclick = $('place').onclick = bigMap; actions.map = () => { if (state === 'play') bigMap(); }; $('btnCam').onclick = actions.camera;
   $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { A.sfx('ui'); switchTab(b.dataset.tab); });
   addEventListener('pointerdown', () => A.unlock(), { capture: true });
   addEventListener('keydown', () => A.unlock(), { capture: true });
@@ -530,6 +588,6 @@ async function boot() {
   $('loadBar').style.width = '100%';
   toMenu('story');
   renderer.setAnimationLoop(frame);
-  window.__game = { van: runner, player, police, save, startChapter: i => startChapter(CHAPTERS[i]), startFree, toMenu, info: () => renderer.info, get state() { return state; }, get M() { return M; } };
+  window.__game = { route, targetPoint, geo, camera, van: runner, player, police, save, startChapter: i => startChapter(CHAPTERS[i]), startFree, toMenu, info: () => renderer.info, get state() { return state; }, get M() { return M; } };
 }
 boot();

@@ -67,6 +67,7 @@ export function sfx(name, k = 1) {
   else if (name === 'lose') [392, 330, 262, 196].forEach((f, i) => tone(f, t + i * 0.18, 0.4, 0.14, 'sawtooth', sfxBus));
   else if (name === 'radio') { noise(t, 0.09, 0.2, 'bandpass', 2400, sfxBus, 3); tone(1700, t + 0.09, 0.05, 0.08, 'square', sfxBus); }
   else if (name === 'tune') { noise(t, 0.35, 0.22, 'bandpass', 1500, master, 0.8); tone(1200, t, 0.3, 0.04, 'sine', master, 320); }
+  else if (name === 'shift') { noise(t, 0.07, 0.16, 'lowpass', 700, sfxBus); tone(120, t, 0.08, 0.14, 'square', sfxBus, 60); }
   else if (name === 'nitro') noise(t, 0.6, 0.3, 'highpass', 1800, sfxBus);
 }
 

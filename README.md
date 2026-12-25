@@ -1,6 +1,6 @@
 # Şahin Kaç
 
-Tarayıcıda çalışan 3B şehir kaçış oyunu: 8 bölümlük hikâye, serbest sürüş, polis kovalamacası ve akıllı radyo. Telefon, bilgisayar ve oyun kolu desteklenir.
+Tarayıcıda çalışan, İstanbul'un gerçek sokaklarında geçen 3B kaçış oyunu (Eminönü, Süleymaniye, Galata, Karaköy; Galata ve Atatürk köprüleri): 8 bölümlük hikâye, serbest sürüş, polis kovalamacası ve akıllı radyo. Telefon, bilgisayar ve oyun kolu desteklenir.
 
 ## Çalıştırma
 
@@ -22,10 +22,17 @@ Cloudflare Pages / Netlify için: derleme komutu `npm run build`, yayın klasör
 | C | Kamera |
 | Z / X, T, M | İstasyon, şarkı, radyo aç-kapat |
 | H, R, Esc | Korna, aracı düzelt, duraklat |
+| G | Büyük harita (küçük haritaya dokunmak da açar) |
+
+## Harita verisi
+
+Yollar, sokak adları, bina ayak izleri, su ve mahalleler [Overture Maps](https://overturemaps.org) verisinden gelir: © OpenStreetMap katkıcıları, ODbL. Google Haritalar verisi kullanılmaz; oyun yalnızca Google Haritalar'da konum açan bağlantı verir.
+
+Yeniden üretmek için: `tools/fetch_overture.py`, sonra `tools/build_map.py` (çıktı `public/map.json`).
 
 ## Yapı
 
-`src/world.js` şehir • `src/roads.js` yol ağı • `src/carmodel.js` araçlar • `src/car.js` fizik ve kamera • `src/ai.js` trafik ve polis • `src/audio.js` sesler ve radyo • `src/story.js` hikâye • `src/life.js` yayalar ve lastik izleri
+`src/world.js` şehir • `src/roads.js` yol ağı • `src/effects.js` duman, kıvılcım, yansıma • `src/carmodel.js` araçlar • `src/car.js` fizik ve kamera • `src/ai.js` trafik ve polis • `src/audio.js` sesler ve radyo • `src/story.js` hikâye • `src/life.js` yayalar ve lastik izleri
 
 ## Kaynaklar
 

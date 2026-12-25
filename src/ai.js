@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { makeCar, withLOD } from './carmodel.js';
 import { Body, clamp, wrap, syncCar, damp } from './car.js';
-import { edges, nodes, pointOn, nearestNode, path, nearestRoad } from './roads.js';
+import { edges, nodes, pointOn, nearestNode, path, nearestRoad, edgesNear } from './roads.js';
 import { sight, addBox, solidAt, signals, signalGreen } from './world.js';
 import { scene } from './gfx.js';
 
@@ -18,11 +18,12 @@ export class Traffic {
     }
   }
   spawn(c, px, pz, minD) {
-    for (let tries = 0; tries < 12; tries++) {
-      const e = edges[Math.floor(Math.random() * edges.length)], s = Math.random() * e.len, p = pointOn(e, s);
+    const list = edgesNear(px, pz, 220);
+    for (let tries = 0; tries < 12 && list.length; tries++) {
+      const e = list[Math.floor(Math.random() * list.length)], s = Math.random() * e.len, p = pointOn(e, s);
       const d = Math.hypot(p.x - px, p.z - pz);
       if (d < minD || d > 260 || this.cars.some(o => o.alive && Math.hypot(o.x - p.x, o.z - p.z) < 14)) continue;
-      c.e = e; c.dir = Math.random() < 0.5 ? 1 : -1; c.s = s; c.v = e.speed * 0.7; c.alive = true; c.hit = 0; c.lane = e.lanes > 1 ? Math.floor(Math.random() * 2) : 0;
+      c.e = e; c.dir = e.one || (Math.random() < 0.5 ? 1 : -1); c.s = s; c.v = e.speed * 0.7; c.alive = true; c.hit = 0; c.lane = e.lanes > 1 ? Math.floor(Math.random() * 2) : 0;
       this.pose(c, 0, true); c.m.root.visible = true; return;
     }
   }
@@ -56,7 +57,7 @@ export class Traffic {
         c.v = damp(c.v, target, target < c.v ? 4 : 1, dt);
         c.s += c.v * dt;
         if (c.s >= c.e.len) {
-          const n = c.dir > 0 ? c.e.b : c.e.a, opts = nodes[n].adj.filter(e => e !== c.e);
+          const n = c.dir > 0 ? c.e.b : c.e.a, all = nodes[n].adj.filter(e => e !== c.e), legal = all.filter(e => !e.one || (e.one > 0 ? e.a : e.b) === n), opts = legal.length ? legal : all;
           const e = opts.length ? opts[Math.floor(Math.random() * opts.length)] : c.e;
           c.dir = e.a === n ? 1 : -1; c.s -= c.e.len; c.e = e; if (e.lanes < 2) c.lane = 0;
         }
@@ -93,13 +94,13 @@ export class Traffic {
 }
 
 /* park etmiş araçlar */
-export function parkedCars(n) {
+export function parkedCars(n, around) {
   const protos = [0x7d8a91, 0x8b2e2a, 0xe1ddd2, 0x27405e, 0x4d5c3c].map((color, i) => withLOD(makeCar({ kind: ['sedan', 'hatch', 'suv', 'classic', 'hatch'][i], color, plateText: `34 PK ${210 + i}` })));
   let seed = 7; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const list = edges.filter(e => e.type === 'cadde' || e.type === 'sahil');
+  const all = edges.filter(e => e.type === 'sokak' && e.len > 40), close = all.filter(e => around.some(p => Math.hypot(e.pts[0].x - p.x, e.pts[0].z - p.z) < 260)), list = close.length > 20 ? close : all;
   for (let i = 0; i < n; i++) {
-    const e = list[Math.floor(R() * list.length)], s = 22 + R() * Math.max(1, e.len - 44), p = pointOn(e, s), side = R() < 0.5 ? 1 : -1;
-    const off = side * (e.w / 2 + 0.55), x = p.x - p.dz * off, z = p.z + p.dx * off, yaw = Math.atan2(p.dx * side, p.dz * side);
+    const e = list[Math.floor(R() * list.length)], s = 14 + R() * Math.max(1, e.len - 28), p = pointOn(e, s), side = R() < 0.5 ? 1 : -1;
+    const off = side * (e.w / 2 - 0.2), x = p.x - p.dz * off, z = p.z + p.dx * off, yaw = Math.atan2(p.dx * side, p.dz * side);
     const root = protos[i % protos.length].root.clone(true);
     root.position.set(x, 0.0, z); root.rotation.y = yaw; scene.add(root);
     addBox(x, z, 0.85, 2.15, yaw, { low: true });
@@ -139,7 +140,8 @@ export class Police {
   spawn(u, p) {
     const ahead = { x: p.x + p.vx * 3, z: p.z + p.vz * 3 };
     for (let t = 0; t < 30; t++) {
-      const n = nodes[Math.floor(Math.random() * nodes.length)];
+      const pool = edgesNear(ahead.x, ahead.z, 200), pe = pool[Math.floor(Math.random() * pool.length)]; if (!pe) continue;
+      const n = nodes[pe.a];
       const d = Math.hypot(n.x - ahead.x, n.z - ahead.z), dp = Math.hypot(n.x - p.x, n.z - p.z);
       if (d > 230 || dp < 80 || (dp < 140 && sight(n.x, n.z, p.x, p.z)) || this.units.some(o => o.alive && Math.hypot(o.b.x - n.x, o.b.z - n.z) < 8)) continue;
       u.b.place(n.x, n.z, Math.atan2(p.x - n.x, p.z - n.z)); u.b.hp = 100; u.alive = true; u.m.root.visible = true; u.path = null; u.stuck = 0; u.rev = 0;

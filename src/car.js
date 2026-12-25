@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { boxes, posts, near, solidAt } from './world.js';
-import { shoreW, shoreE, BRIDGES } from './roads.js';
+import { near, solidAt } from './world.js';
+import { size } from './roads.js';
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -80,7 +80,14 @@ export class Body {
       const cx = this.x + fx * off, cz = this.z + fz * off, R = 0.9;
       for (const o of near(cx, cz)) {
         let nx, nz, pen;
-        if (o.r !== undefined) {
+        if (o.seg) {
+          const dx = cx - o.x1, dz = cz - o.z1, along = dx * o.dx + dz * o.dz, side = dx * o.nx + dz * o.nz;
+          if (along > 0 && along < o.L) { if (side >= R || side < -1.4) continue; nx = o.nx; nz = o.nz; pen = R - side; }
+          else {
+            const ex = along <= 0 ? dx : dx - o.dx * o.L, ez = along <= 0 ? dz : dz - o.dz * o.L, d = Math.hypot(ex, ez);
+            if (d >= R || d < 1e-4 || ex * o.nx + ez * o.nz < 0) continue; nx = ex / d; nz = ez / d; pen = R - d;
+          }
+        } else if (o.r !== undefined) {
           const dx = cx - o.x, dz = cz - o.z, d = Math.hypot(dx, dz);
           pen = R + o.r - d; if (pen <= 0 || d < 1e-4) continue; nx = dx / d; nz = dz / d;
         } else {
@@ -95,16 +102,8 @@ export class Body {
         hit = Math.max(hit, this.bounce(nx, nz, pen, off));
       }
     }
-    /* su kıyısı / köprü */
-    const w = shoreW(this.z), e = shoreE(this.z);
-    if (this.x > w - 1.5 && this.x < e + 1.5) {
-      const bz = BRIDGES.find(b => Math.abs(this.z - b) < 12);
-      if (bz !== undefined) { const d = this.z - bz; if (Math.abs(d) > 8.5) hit = Math.max(hit, this.bounce(0, -Math.sign(d), Math.abs(d) - 8.5, 0)); }
-      else if (this.x < (w + e) / 2) hit = Math.max(hit, this.bounce(-1, 0, this.x - (w - 1.5), 0));
-      else hit = Math.max(hit, this.bounce(1, 0, e + 1.5 - this.x, 0));
-    }
-    if (this.x < -940 || this.x > 1180) { hit = Math.max(hit, this.bounce(this.x < 0 ? 1 : -1, 0, 1, 0)); }
-    if (Math.abs(this.z) > 720) hit = Math.max(hit, this.bounce(0, -Math.sign(this.z), Math.abs(this.z) - 720, 0));
+    if (Math.abs(this.x) > size.x) hit = Math.max(hit, this.bounce(-Math.sign(this.x), 0, Math.abs(this.x) - size.x, 0));
+    if (Math.abs(this.z) > size.z) hit = Math.max(hit, this.bounce(0, -Math.sign(this.z), Math.abs(this.z) - size.z, 0));
     return hit;
   }
   bounce(nx, nz, pen, off) {

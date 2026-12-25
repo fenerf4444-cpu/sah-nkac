@@ -1,7 +1,7 @@
 export const touchState = { gas: false, brake: false, left: false, right: false, hand: false, nitro: false, steer: 0 };
 const keys = {};
 export const actions = {};
-const ACT = { KeyC: 'camera', KeyP: 'pause', Escape: 'pause', KeyH: 'horn', KeyR: 'reset', KeyM: 'power', KeyZ: 'prev', KeyX: 'next', KeyT: 'skip' };
+const ACT = { KeyC: 'camera', KeyP: 'pause', Escape: 'pause', KeyH: 'horn', KeyR: 'reset', KeyM: 'power', KeyZ: 'prev', KeyX: 'next', KeyT: 'skip', KeyG: 'map' };
 addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
