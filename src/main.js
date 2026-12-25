@@ -1,10 +1,4 @@
-import '@fontsource/barlow/400.css';
-import '@fontsource/barlow/600.css';
-import '@fontsource/barlow/700.css';
-import '@fontsource/barlow-condensed/700.css';
-import '@fontsource/barlow-condensed/800.css';
-import '@fontsource/barlow-condensed/900.css';
-import '@fontsource/barlow-condensed/900-italic.css';
+import './fonts.css';
 import './style.css';
 import * as THREE from 'three';
 import * as G from './gfx.js';
